@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProject, projects } from "@/data/projects";
+import { getProject, projectAlt, projects } from "@/data/projects";
 import { categories } from "@/data/services";
 import CompareSlider from "@/components/ui/CompareSlider";
 import Button from "@/components/ui/Button";
@@ -18,7 +18,7 @@ export async function generateMetadata(props: PageProps<"/portfolio/[slug]">): P
   const p = getProject(slug);
   if (!p) return {};
   return {
-    title: `${p.title} in ${p.city}`,
+    title: projectAlt(p),
     description: p.summary,
     alternates: { canonical: `/portfolio/${p.slug}` },
     openGraph: { images: [{ url: p.cover }] },
@@ -42,22 +42,26 @@ export default async function ProjectPage(props: PageProps<"/portfolio/[slug]">)
           <Link href={`/portfolio?category=${p.category}`} className="underline-offset-4 hover:underline">{label}</Link>
         </nav>
         <h1 className="mt-3 text-[2.2rem] font-semibold sm:text-5xl">{p.title}</h1>
-        <p className="mt-1 text-lg text-graphite">{p.city}, Ontario</p>
+        {p.concept ? (
+          <p className="mt-3 inline-block rounded-full bg-charcoal px-3 py-1 text-sm font-semibold text-white">3D design concept</p>
+        ) : (
+          p.city && <p className="mt-1 text-lg text-graphite">{p.city}, Ontario</p>
+        )}
         <p className="mt-4 max-w-2xl text-lg">{p.summary}</p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {images.map((src, i) => (
             <div key={src} className={`relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] ${i === 0 && images.length % 2 === 1 ? "sm:col-span-2 sm:aspect-[16/9]" : ""}`}>
-              <Image src={src} alt={`${p.title}, photo ${i + 1}`} fill preload={i === 0} sizes="(min-width:640px) 90vw, 100vw" className="object-cover" />
+              <Image src={src} alt={`${projectAlt(p)}, image ${i + 1}`} fill preload={i === 0} sizes="(min-width:640px) 90vw, 100vw" className="object-cover" />
             </div>
           ))}
         </div>
 
-        {p.beforeAfter && (
+        {p.compare && (
           <section className="mt-12" aria-labelledby="ba">
-            <h2 id="ba" className="text-3xl font-semibold">Before and after</h2>
+            <h2 id="ba" className="text-3xl font-semibold">{p.compare.aLabel} / {p.compare.bLabel}</h2>
             <div className="mt-5 max-w-4xl">
-              <CompareSlider before={p.beforeAfter.before} after={p.beforeAfter.after} label={p.title} />
+              <CompareSlider before={p.compare.a} after={p.compare.b} beforeLabel={p.compare.aLabel} afterLabel={p.compare.bLabel} label={p.title} />
             </div>
           </section>
         )}

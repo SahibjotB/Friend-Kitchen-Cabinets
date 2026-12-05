@@ -16,7 +16,7 @@ export default function Services() {
         />
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s) => {
-            const img = projects.find((p) => p.category === s.id)?.cover;
+            const img = (projects.find((p) => p.category === s.id && !p.concept) ?? projects.find((p) => p.category === s.id))?.cover;
             return (
               <li key={s.id} className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-linen ring-1 ring-charcoal/5">
                 {img && (

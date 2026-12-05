@@ -95,6 +95,10 @@ export default function Hero() {
               See Our Work
             </Link>
           </div>
+          <Link href="/design-ideas" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-walnut underline-offset-4 hover:underline">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            Send a photo, get free design ideas →
+          </Link>
           <ul className="mt-7 hidden grid-cols-3 gap-3 text-sm text-graphite sm:grid">
             <li><strong className="block font-display text-xl text-charcoal">3D</strong>design first</li>
             <li><strong className="block font-display text-xl text-charcoal">Free</strong>in-home quote</li>

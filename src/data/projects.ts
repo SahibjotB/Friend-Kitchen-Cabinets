@@ -4,144 +4,138 @@ import type { Category } from "./services";
  * ─── HOW TO ADD YOUR PHOTOS ───────────────────────────────────────────────
  * 1. Copy a photo into its folder, e.g. public/images/kitchens/brampton-shaker-01.jpg
  * 2. Point `cover` (and optionally `gallery`) at it: "/images/kitchens/brampton-shaker-01.jpg"
- * 3. Save. The portfolio, filters, project pages and the 3D hero frames update by themselves.
+ * 3. Save. The portfolio, filters and project pages update by themselves.
  *
- * Before/after: put both photos in public/images/before-after/ and fill `beforeAfter`.
- * Any project with `beforeAfter` appears in the transformation slider.
- * `featured: true` puts the project on the home page and in the 3D hero frames.
- * Photos: JPG, 2400px on the long side, landscape 4:3 works best.
+ * `city` is optional: only fill it in when you know where the job was.
+ * `concept: true` marks a 3D design concept (not a finished job). It gets a
+ * "Design concept" badge. Replace concepts with real photos as jobs finish.
+ * `compare` shows a drag slider (e.g. before/after, or doors closed/open).
+ * `featured: true` puts the project on the home page.
+ * Photos: JPG, landscape 4:3, about 1600–2400px on the long side.
  * ──────────────────────────────────────────────────────────────────────────
  */
 export type Project = {
   slug: string;
   category: Category;
   title: string;
-  city: string;
+  city?: string;
   summary: string;
   cover: string;
   gallery?: string[];
-  beforeAfter?: { before: string; after: string };
+  compare?: { a: string; b: string; aLabel: string; bLabel: string };
+  concept?: boolean;
   featured?: boolean;
 };
 
-const ph = (name: string) => `/images/placeholders/${name}.jpg`;
+const k = (n: string) => `/images/kitchens/${n}.jpg`;
 
 export const projects: Project[] = [
   {
-    slug: "brampton-two-tone-kitchen",
+    slug: "gray-kitchen-granite-island",
     category: "kitchens",
-    title: "Two-Tone Family Kitchen",
-    city: "Brampton",
-    summary: "Matte gray base cabinets, warm oak uppers and a pull-out pantry for a busy family of five.",
-    cover: ph("kitchen-01"),
-    gallery: [ph("kitchen-01b")],
-    beforeAfter: { before: ph("before-01"), after: ph("after-01") },
+    title: "Gray Kitchen With Granite Island",
+    summary:
+      "Gray shaker cabinets with granite counters, an island with an undermount sink, a chimney hood and lit glass-front uppers with a built-in microwave nook.",
+    cover: k("gray-granite-kitchen-1"),
+    gallery: [k("gray-granite-kitchen-2"), k("gray-granite-kitchen-3")],
     featured: true,
   },
   {
-    slug: "mississauga-white-shaker",
+    slug: "white-shaker-kitchen-island",
     category: "kitchens",
-    title: "White Shaker Kitchen",
-    city: "Mississauga",
-    summary: "Classic shaker doors with soft-close drawers and a full-height pantry wall.",
-    cover: ph("kitchen-02"),
+    title: "White Shaker Kitchen With Island",
+    summary: "Bright white shaker cabinets with a matching island and plenty of drawer storage.",
+    cover: k("white-shaker-kitchen-island"),
     featured: true,
   },
   {
-    slug: "vaughan-island-kitchen",
+    slug: "navy-and-white-two-tone-kitchen",
     category: "kitchens",
-    title: "Kitchen With Storage Island",
-    city: "Vaughan",
-    summary: "A working island with deep pot drawers on one side and seating on the other.",
-    cover: ph("kitchen-03"),
+    title: "Navy and White Two-Tone Kitchen",
+    summary: "White uppers over deep navy base cabinets. Shown during install, before the counters went on.",
+    cover: k("navy-white-two-tone-kitchen"),
     featured: true,
   },
   {
-    slug: "toronto-condo-kitchen",
+    slug: "white-kitchen-fluted-navy-island",
     category: "kitchens",
-    title: "Space-Saving Condo Kitchen",
-    city: "Toronto",
-    summary: "Ceiling-height uppers and a blind-corner pull-out to fit more into a small footprint.",
-    cover: ph("kitchen-04"),
+    title: "White Kitchen, Fluted Navy Island",
+    summary: "Full-height white cabinetry around the range hood, paired with a fluted navy island. Shown mid-install.",
+    cover: k("white-kitchen-fluted-navy-island"),
   },
   {
-    slug: "brampton-double-vanity",
+    slug: "modern-flat-panel-kitchen",
+    category: "kitchens",
+    title: "Modern Flat-Panel Kitchen",
+    summary: "Clean slab doors with a contrasting island. Shown during installation.",
+    cover: k("modern-flat-panel-kitchen-1"),
+    gallery: [k("modern-flat-panel-kitchen-2")],
+  },
+  {
+    slug: "basement-kitchen-quartz-island",
+    category: "kitchens",
+    title: "Basement Kitchen With Quartz Island",
+    summary: "A full second kitchen for a finished basement, with a quartz-topped island.",
+    cover: k("basement-kitchen-quartz-island"),
+  },
+  {
+    slug: "navy-double-vanity",
     category: "vanities",
-    title: "Double Sink Vanity",
-    city: "Brampton",
-    summary: "A 72-inch double vanity with split drawers so two people can get ready at once.",
-    cover: ph("vanity-01"),
-    beforeAfter: { before: ph("before-02"), after: ph("after-02") },
+    title: "Navy Double Vanity",
+    summary: "A navy flat-panel double vanity with gold pulls and deep drawers. Shown before the top went on.",
+    cover: "/images/vanities/navy-double-vanity.jpg",
     featured: true,
   },
   {
-    slug: "caledon-floating-vanity",
+    slug: "floating-oak-vanity-concept",
     category: "vanities",
     title: "Floating Oak Vanity",
-    city: "Caledon",
-    summary: "A wall-hung vanity that makes a small washroom feel larger and is easy to clean under.",
-    cover: ph("vanity-02"),
+    summary: "A wall-hung oak vanity with a vessel sink and a matching tall linen cabinet. A 3D design concept of a style we build.",
+    cover: "/images/vanities/concept-floating-oak-vanity.jpg",
+    concept: true,
   },
   {
-    slug: "oakville-powder-room",
-    category: "vanities",
-    title: "Powder Room Vanity",
-    city: "Oakville",
-    summary: "A compact vanity with a hidden pull-out for cleaning supplies.",
-    cover: ph("vanity-03"),
-  },
-  {
-    slug: "brampton-walk-in-closet",
+    slug: "built-in-wardrobe",
     category: "closets",
-    title: "Walk-In Closet",
-    city: "Brampton",
-    summary: "His-and-hers hanging, a shoe wall and an island with jewellery drawers.",
-    cover: ph("closet-01"),
+    title: "Built-In Wardrobe",
+    summary: "Floor-to-ceiling built-in wardrobe with hanging space, shelves and drawers behind full-height doors.",
+    cover: "/images/closets/built-in-wardrobe-open.jpg",
+    gallery: ["/images/closets/built-in-wardrobe-closed.jpg"],
+    compare: {
+      a: "/images/closets/built-in-wardrobe-closed.jpg",
+      b: "/images/closets/built-in-wardrobe-open.jpg",
+      aLabel: "Doors closed",
+      bLabel: "Doors open",
+    },
     featured: true,
   },
   {
-    slug: "milton-reach-in-closet",
-    category: "closets",
-    title: "Reach-In Closet Makeover",
-    city: "Milton",
-    summary: "Double-hang rods and adjustable shelves doubled the usable space.",
-    cover: ph("closet-02"),
-  },
-  {
-    slug: "kids-room-closet",
-    category: "closets",
-    title: "Kids' Closet That Grows",
-    city: "Mississauga",
-    summary: "Adjustable rods and bins that move up as the kids get taller.",
-    cover: ph("closet-03"),
-  },
-  {
-    slug: "brampton-wall-unit",
+    slug: "media-wall-unit-concept",
     category: "organizers",
-    title: "Living Room Wall Unit",
-    city: "Brampton",
-    summary: "A media wall with closed storage below and lit display shelves above.",
-    cover: ph("organizer-01"),
+    title: "Living Room Media Wall",
+    summary: "Oak display towers with lit shelves, a floating graphite base and bridge cabinets. A 3D design concept of a style we build.",
+    cover: "/images/organizers/concept-media-wall.jpg",
+    concept: true,
     featured: true,
   },
   {
-    slug: "home-office-cabinets",
-    category: "organizers",
-    title: "Home Office Cabinets",
-    city: "Vaughan",
-    summary: "A built-in desk with file drawers and cable management.",
-    cover: ph("organizer-02"),
-  },
-  {
-    slug: "mudroom-lockers",
+    slug: "mudroom-lockers-concept",
     category: "organizers",
     title: "Mudroom Lockers",
-    city: "Georgetown",
-    summary: "Cubbies, hooks and a bench so boots and backpacks stop landing on the floor.",
-    cover: ph("organizer-03"),
+    summary: "Cubbies with hooks, a bench, shoe shelves and closed storage above. A 3D design concept of a style we build.",
+    cover: "/images/organizers/concept-mudroom-lockers.jpg",
+    concept: true,
+  },
+  {
+    slug: "home-office-concept",
+    category: "organizers",
+    title: "Built-In Home Office",
+    summary: "A long oak desk between file-drawer pedestals, with floating shelves and wall cabinets. A 3D design concept of a style we build.",
+    cover: "/images/organizers/concept-home-office.jpg",
+    concept: true,
   },
 ];
 
 export const featuredProjects = projects.filter((p) => p.featured);
-export const transformations = projects.filter((p) => p.beforeAfter);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+export const projectAlt = (p: Project) => `${p.title}${p.city ? ` in ${p.city}` : ""}${p.concept ? " (3D design concept)" : ""}`;

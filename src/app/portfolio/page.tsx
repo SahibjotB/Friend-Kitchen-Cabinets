@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PortfolioGrid from "@/components/sections/PortfolioGrid";
 import SectionHeading from "@/components/ui/SectionHeading";
-import BeforeAfter from "@/components/sections/BeforeAfter";
+import DesignIdeas from "@/components/sections/DesignIdeas";
 import Button from "@/components/ui/Button";
 
 export const metadata: Metadata = {
@@ -15,13 +15,13 @@ export default function PortfolioPage() {
     <>
       <section className="py-12 sm:py-20">
         <div className="container-x">
-          <SectionHeading eyebrow="Portfolio" title="Projects we're proud of" intro="Filter by room to find ideas for your own home." />
+          <SectionHeading eyebrow="Portfolio" title="Projects we're proud of" intro="Filter by room to find ideas for your own home. Pieces marked Design concept are 3D designs of styles we build." />
           <div className="mt-8">
             <PortfolioGrid syncUrl />
           </div>
         </div>
       </section>
-      <BeforeAfter />
+      <DesignIdeas />
       <section className="py-14 text-center">
         <div className="container-x">
           <h2 className="text-3xl font-semibold">Like what you see?</h2>

@@ -38,3 +38,10 @@ export const company = {
 } as const;
 
 export const fullAddress = `${company.address.street}, ${company.address.city}, ${company.address.region} ${company.address.postalCode}`;
+
+/** Pre-filled email for customers who'd rather send room photos by email. */
+export const designIdeasMailto = `mailto:${company.email}?subject=${encodeURIComponent(
+  "Free design ideas - photos of my room",
+)}&body=${encodeURIComponent(
+  "Hi Friends Kitchen Cabinets,\n\nI've attached photos of my room. Please send me some design ideas.\n\nRoom (kitchen, washroom, closet, other):\nStyles I like:\nCity:\nPhone (optional):\n\nThanks!",
+)}`;

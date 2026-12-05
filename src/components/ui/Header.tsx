@@ -9,7 +9,7 @@ import { company } from "@/data/company";
 const nav = [
   { href: "/#services", label: "Services" },
   { href: "/portfolio", label: "Our Work" },
-  { href: "/#transformations", label: "Before & After" },
+  { href: "/design-ideas", label: "Free Design Ideas" },
   { href: "/#process", label: "Process" },
   { href: "/contact", label: "Contact" },
 ];

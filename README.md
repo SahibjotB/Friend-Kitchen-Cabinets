@@ -11,7 +11,7 @@ npm run build && npm start
 
 ## Add your photos
 1. Put photos in `public/images/kitchens`, `vanities`, `closets`, `organizers` or `before-after` (JPG, 2400px on the long side).
-2. Edit `src/data/projects.ts`: point `cover`, `gallery` or `beforeAfter` at the new files.
+2. Edit `src/data/projects.ts`: point `cover`, `gallery` or `compare` at the new files (`concept: true` marks 3D design concepts).
 3. That's it: the portfolio, filters, project pages and before/after slider update by themselves.
 
 Business details (phone, email, address, service area, social links, hours) live in `src/data/company.ts`.
