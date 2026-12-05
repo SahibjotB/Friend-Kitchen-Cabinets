@@ -1,37 +1,41 @@
 import Image from "next/image";
 import Link from "next/link";
 import { projects } from "@/data/projects";
-import { categories } from "@/data/services";
-import SheetHead from "@/components/sheet/SheetHead";
+import { buttonClass } from "@/components/ui/Button";
 
-/** Our work: the page pins and the projects slide past sideways as you scroll (a swipeable strip where that isn't supported). */
+// Layered collage: each photo sits at its own depth and drifts at its own speed.
+const LAYOUT = [
+  { slug: "gray-kitchen-granite-island", cls: "col-span-2 aspect-[4/3] lg:left-0 lg:top-0 lg:w-[58%] lg:aspect-[4/5]", depth: "depth-1", sizes: "(min-width:1024px) 34vw, 92vw" },
+  { slug: "navy-double-vanity", cls: "aspect-[3/4] lg:right-0 lg:top-[6%] lg:w-[38%]", depth: "depth-3", sizes: "(min-width:1024px) 22vw, 46vw" },
+  { slug: "built-in-wardrobe", cls: "aspect-[3/4] lg:bottom-[2%] lg:left-[26%] lg:w-[32%] lg:aspect-square", depth: "depth-2", sizes: "(min-width:1024px) 19vw, 46vw" },
+  { slug: "white-kitchen-fluted-navy-island", cls: "col-span-2 aspect-[4/3] lg:bottom-[10%] lg:right-[2%] lg:w-[40%]", depth: "depth-2", sizes: "(min-width:1024px) 24vw, 92vw" },
+];
+
 export default function Portfolio() {
-  const list = projects.slice(0, 9);
+  const items = LAYOUT.map((l) => ({ ...l, p: projects.find((p) => p.slug === l.slug) })).filter((l) => l.p);
   return (
-    <section id="portfolio" aria-labelledby="portfolio-title" className="hscroll bp-grid relative text-white">
-      <div className="hscroll-pin py-20 sm:py-24">
-        <div className="container-x flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SheetHead no={2} label="Our work" id="portfolio-title" dim="Brampton → the GTA" title="Recent projects, start to finish." />
-          <Link href="/portfolio" className="bp-mono inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-blueprint-line/50 px-5 text-[0.72rem] uppercase text-white transition-colors hover:border-brass hover:text-brass md:self-auto">
-            View all projects →
+    <section id="portfolio" aria-labelledby="portfolio-title" className="overflow-hidden bg-blueprint-900 py-24 text-white sm:py-32">
+      <div className="container-x grid gap-14 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-5">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brass">Our work</p>
+          <h2 id="portfolio-title" className="mt-2 text-[2.2rem] font-semibold text-white sm:text-[3rem]">
+            Real homes across the GTA
+          </h2>
+          <p className="mt-4 max-w-md text-lg text-white/70">
+            From full kitchen renovations to a single vanity, every project is measured, built and installed by our own team.
+          </p>
+          <Link href="/portfolio" className={buttonClass("primary", "mt-8 bg-brass text-blueprint-900 hover:bg-[#e2c07a]")}>
+            View all projects
           </Link>
         </div>
-        <ul className="hscroll-track no-scrollbar mt-10 flex gap-4 px-5 sm:gap-6 sm:px-8 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-          {list.map((p, i) => (
-            <li key={p.slug} className="w-[78vw] shrink-0 snap-start sm:w-[44vw] lg:w-[30rem]">
-              <Link href={`/portfolio/${p.slug}`} className="group block">
-                <div className="relative aspect-[4/3] overflow-hidden border border-blueprint-line/30">
-                  <Image src={p.cover} alt="" fill sizes="(min-width:1024px) 30rem, (min-width:640px) 44vw, 78vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
-                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-blueprint-900/70 via-transparent to-transparent" />
-                  <span className="bp-mono absolute left-3 top-3 bg-blueprint-900/80 px-2 py-1 text-[0.6rem] uppercase text-blueprint-line">
-                    {String(i + 1).padStart(2, "0")} · {categories.find((c) => c.id === p.category)?.label}
-                  </span>
-                  {p.concept && (
-                    <span className="bp-mono absolute right-3 top-3 bg-brass px-2 py-1 text-[0.6rem] uppercase text-blueprint-900">Design concept</span>
-                  )}
-                </div>
-                <h3 className="mt-4 font-sans text-lg font-semibold text-white group-hover:text-brass">{p.title}</h3>
-                <p className="mt-1 line-clamp-2 text-[0.95rem] text-blueprint-line">{p.summary}</p>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:relative lg:col-span-7 lg:block lg:h-[44rem]">
+          {items.map(({ p, cls, depth, sizes }) => (
+            <li key={p!.slug} className={`depth ${depth} relative lg:absolute ${cls}`}>
+              <Link href={`/portfolio/${p!.slug}`} className="group absolute inset-0 overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
+                <Image src={p!.cover} alt="" fill sizes={sizes} className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-sm font-semibold text-white">
+                  {p!.title}
+                </span>
               </Link>
             </li>
           ))}
