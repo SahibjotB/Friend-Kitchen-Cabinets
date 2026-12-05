@@ -154,6 +154,9 @@ function usePieces(pieces: Piece[], mats: Record<string, THREE.MeshStandardMater
 }
 
 /* ── The story ───────────────────────────────────────────────────────────── */
+/** Fraction of a phone screen covered by the studio options sheet. */
+const SHEET = 0.36;
+
 type StoryProps = { progress: ProgressRef; portrait: boolean; config: StudioConfig; yaw: React.RefObject<number>; onReady: () => void; room: RoomId };
 
 function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
@@ -179,6 +182,7 @@ function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
   const cfg = useRef(config);
   const scanStart = useRef(-10);
   const camYaw = useRef(0);
+  const lastShift = useRef(0);
   const root = useRef<THREE.Group>(null);
   const eased = useRef(-1);
   const { invalidate, scene, camera, gl, size } = useThree();
@@ -472,13 +476,8 @@ function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
       const aspect = size.width / Math.max(1, size.height);
       const k = Math.min(2.0, Math.max(0.95, 1.5 / aspect));
       bTgt.set(-0.5, 1.0, 1.25);
-      tmpV.set(3.3, 1.55, 5.3).applyAxisAngle(THREE.Object3D.DEFAULT_UP, camYaw.current).multiplyScalar(aspect < 0.9 ? k * 0.86 : k);
-      if (aspect < 0.9) {
-        // phones: controls sit below, so lift the kitchen up the screen
-        bTgt.y -= 0.85;
-        bTgt.x += 0.35;
-      }
-      else {
+      tmpV.set(3.3, 1.55, 5.3).applyAxisAngle(THREE.Object3D.DEFAULT_UP, camYaw.current).multiplyScalar(aspect < 0.9 ? k * 0.92 : k);
+      if (aspect >= 0.9) {
         // desktops: controls sit on the left, so slide the kitchen right
         rightV.copy(tmpV).cross(THREE.Object3D.DEFAULT_UP).normalize();
         bTgt.addScaledVector(rightV, 1.45 * k);
@@ -489,6 +488,16 @@ function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
     }
     camera.position.copy(camPos);
     camera.lookAt(camTgt);
+    // phones: the options sheet covers the bottom of the screen, so shift the picture up
+    // (the room is centred in the space above the sheet instead of behind it)
+    const shift = size.width / Math.max(1, size.height) < 0.9 ? SHEET * B : 0;
+    if (Math.abs(shift - lastShift.current) > 0.0005) {
+      lastShift.current = shift;
+      const cam = camera as THREE.PerspectiveCamera;
+      if (shift > 0) cam.setViewOffset(size.width, size.height * (1 + shift), 0, size.height * shift, size.width, size.height);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
     if (busy) invalidate();
   });
 

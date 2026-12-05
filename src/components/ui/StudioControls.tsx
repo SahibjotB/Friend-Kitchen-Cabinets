@@ -35,17 +35,17 @@ export default function StudioControls({
             aria-selected={tab === t.id}
             aria-controls="studio-panel"
             onClick={() => setTab(t.id)}
-            className={`bp-mono min-h-10 shrink-0 rounded-full border px-3.5 text-[0.7rem] uppercase transition-colors ${
+            className={`bp-mono min-h-10 shrink-0 rounded-full border px-3.5 text-[0.68rem] active:scale-95 uppercase transition-colors ${
               tab === t.id ? "border-brass bg-brass text-blueprint-900" : "border-blueprint-line/40 text-blueprint-line hover:border-blueprint-line"
             }`}
           >
-            <span>0{i + 1} </span>
+            <span className="hidden lg:inline">0{i + 1} </span>
             {t.label}
           </button>
         ))}
       </div>
 
-      <div id="studio-panel" role="tabpanel" key={tab} className="panel-in mt-2.5 min-h-[5.25rem] sm:mt-3">
+      <div id="studio-panel" role="tabpanel" key={tab} className="panel-in mt-2.5 min-h-[4.6rem] sm:mt-3 lg:min-h-[5.25rem]">
         {tab === "style" ? (
           <div className="grid grid-cols-3 gap-2">
             {STYLES.map((s) => {
@@ -56,10 +56,10 @@ export default function StudioControls({
                   type="button"
                   aria-pressed={on}
                   onClick={() => update({ style: s.id })}
-                  className={`group rounded-xl border p-2 text-left transition-all active:scale-95 ${on ? "border-brass bg-white/10" : "border-blueprint-line/30 hover:border-blueprint-line/70"}`}
+                  className={`group flex items-center gap-2 rounded-xl border p-2 text-left transition-all active:scale-95 lg:block ${on ? "border-brass bg-white/10" : "border-blueprint-line/30 hover:border-blueprint-line/70"}`}
                 >
                   <DoorIcon kind={s.id} on={on} />
-                  <span className="mt-1.5 block text-[0.85rem] font-semibold leading-tight">{s.label}</span>
+                  <span className="block text-[0.8rem] font-semibold leading-tight lg:mt-1.5 lg:text-[0.85rem]">{s.label}</span>
                   <span className="hidden text-[0.72rem] text-white/60 sm:block">{s.note}</span>
                 </button>
               );
@@ -89,16 +89,17 @@ export default function StudioControls({
         )}
       </div>
 
-      <div className="mt-3 grid grid-cols-[auto_1fr] gap-2 sm:mt-4 sm:flex">
+      <div className="mt-2.5 grid grid-cols-[auto_1fr] gap-2 sm:mt-4 sm:flex">
         <button
           type="button"
           onClick={surprise}
+          aria-label="Surprise me"
           className="bp-mono inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-blueprint-line/50 px-4 text-[0.72rem] uppercase text-blueprint-line transition-colors hover:border-white hover:text-white active:scale-95"
         >
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" /></svg>
-          Surprise me
+          <span className="hidden min-[400px]:inline">Surprise me</span>
         </button>
-        <Link href="#quote" onClick={quoteThis} className={buttonClass("primary", "w-full px-4 sm:w-auto")}>
+        <Link href="#quote" onClick={quoteThis} className={buttonClass("primary", "w-full whitespace-nowrap px-4 sm:w-auto")}>
           Quote this design
         </Link>
       </div>
@@ -112,7 +113,7 @@ export default function StudioControls({
 function DoorIcon({ kind, on }: { kind: string; on: boolean }) {
   const s = on ? "#c9a45c" : "#7fb2e5";
   return (
-    <svg viewBox="0 0 40 52" className="h-8 w-auto sm:h-11" fill="none" stroke={s} strokeWidth="1.5" aria-hidden="true">
+    <svg viewBox="0 0 40 52" className="h-9 w-auto shrink-0 lg:h-11" fill="none" stroke={s} strokeWidth="1.5" aria-hidden="true">
       <rect x="2" y="2" width="36" height="48" rx="1" />
       {kind !== "slab" && <rect x="8" y="8" width="24" height="36" />}
       {kind === "classic" && <rect x="12" y="12" width="16" height="28" />}

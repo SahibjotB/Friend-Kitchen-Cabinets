@@ -157,7 +157,9 @@ export default function BuildStory() {
       if (inStudio !== studioRef.current) {
         studioRef.current = inStudio;
         setStudio(inStudio);
-        document.documentElement.dataset.story = inStudio ? "done" : "playing";
+        // phones keep the navbar and call bar out of the way while the builder fills the screen
+        const wide = window.matchMedia("(min-width: 1024px)").matches;
+        document.documentElement.dataset.story = inStudio ? (wide ? "done" : "studio") : "playing";
       }
       let c = 0;
       AT.forEach((at, i) => sp >= at && (c = i));
@@ -230,6 +232,7 @@ export default function BuildStory() {
     window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * (STUDIO_AT + 0.04), behavior: "auto" });
   };
   const update = useCallback((patch: Partial<StudioConfig>) => {
+    navigator.vibrate?.(8);
     setConfig((c) => ({ ...c, ...patch }));
     setFlash((n) => n + 1);
   }, []);
@@ -355,15 +358,16 @@ export default function BuildStory() {
         <div
           inert={!studio}
           aria-hidden={!studio}
-          className={`studio-panel absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-blueprint-900/88 px-5 pb-[5.25rem] pt-4 text-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md md:pb-6 lg:inset-y-0 lg:left-0 lg:right-auto lg:flex lg:w-[calc(max(2rem,(100vw-80rem)/2+2rem)+32rem)] lg:max-w-[50vw] lg:flex-col lg:overflow-y-auto lg:justify-center lg:rounded-none lg:bg-transparent lg:bg-gradient-to-r lg:from-blueprint-900/95 lg:via-blueprint-900/92 lg:via-88% lg:to-blueprint-900/0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12 lg:shadow-none lg:backdrop-blur-none ${
+          className={`studio-panel absolute inset-x-0 bottom-0 z-10 rounded-t-[1.75rem] border-t border-white/10 bg-blueprint-900/95 px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md sm:px-5 lg:inset-y-0 lg:left-0 lg:right-auto lg:flex lg:w-[calc(max(2rem,(100vw-80rem)/2+2rem)+32rem)] lg:max-w-[50vw] lg:flex-col lg:overflow-y-auto lg:justify-center lg:rounded-none lg:bg-transparent lg:bg-gradient-to-r lg:from-blueprint-900/95 lg:via-blueprint-900/92 lg:via-88% lg:to-blueprint-900/0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12 lg:shadow-none lg:backdrop-blur-none ${
             studio ? "is-open" : ""
           }`}
         >
-          <div className="mb-3 flex items-center justify-between gap-3 lg:mb-5">
+          <div aria-hidden="true" className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/25 lg:hidden" />
+          <div className="mb-3 hidden items-center justify-between gap-3 lg:mb-5 lg:flex">
             <p className="bp-mono whitespace-nowrap text-[0.68rem] uppercase text-brass">Design studio</p>
             <RoomSwitch room={room} onPick={switchRoom} compact />
           </div>
-          <h2 className="mt-1 text-[1.6rem] font-semibold leading-tight text-white lg:text-5xl">Now make it yours</h2>
+          <h2 className="sr-only mt-1 font-semibold leading-tight text-white lg:not-sr-only lg:text-5xl">Now make it yours</h2>
           <p className="mb-3 hidden text-white/75 lg:mt-3 lg:mb-6 lg:block lg:text-lg">
             This is the {roomDef.noun} we just built. Change the doors, colours, counter and hardware and watch us rebuild it.
           </p>
@@ -371,7 +375,15 @@ export default function BuildStory() {
         </div>
         {studio && (
           <>
-            <div className="pointer-events-none absolute right-3 top-[4.75rem] flex gap-2 sm:right-6 lg:top-24">
+            {/* phones: room switch + rotate hint over the room (the navbar is tucked away here) */}
+            <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2 lg:hidden">
+              <RoomSwitch room={room} onPick={switchRoom} compact />
+              <span key={flash} className="bp-mono hud-ping pointer-events-none flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blueprint-line/40 bg-blueprint-900/70 px-3 py-1.5 text-[0.6rem] uppercase text-blueprint-line backdrop-blur">
+                <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" /></svg>
+                {flash ? "Rebuilt" : "Swipe to rotate"}
+              </span>
+            </div>
+            <div className="pointer-events-none absolute right-3 top-[4.75rem] hidden gap-2 sm:right-6 lg:top-24 lg:flex">
               <span className="bp-mono rounded-md border border-blueprint-line/40 bg-blueprint-900/70 px-2 py-1 text-[0.62rem] uppercase text-blueprint-line backdrop-blur">Drag to look around</span>
               <span key={flash} className="bp-mono hud-ping rounded-md border border-brass/50 bg-blueprint-900/70 px-2 py-1 text-[0.62rem] uppercase text-brass backdrop-blur">
                 {flash ? "Rebuilding" : "Rev. 01"}
