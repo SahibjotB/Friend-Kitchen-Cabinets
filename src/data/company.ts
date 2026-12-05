@@ -7,7 +7,7 @@ export const company = {
   shortName: "Friend Cabinets",
   tagline: "Your Dream Home Awaits",
   subTagline: "Add fashion and function to your home!",
-  url: "https://www.friendkitchencabinets.com",
+  url: "https://www.friendskitchencabinets.com",
   phone: "289-505-2828",
   phoneHref: "tel:+12895052828",
   email: "friendcabinets@gmail.com",

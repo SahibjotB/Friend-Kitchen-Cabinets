@@ -5,7 +5,7 @@ Fields marked TODO are not confirmed yet.
 
 ## Business
 - **Name:** Friend Kitchen Cabinets (no "s"; confirmed by Sahib Dec 2026)
-- **Domains (GoDaddy):** main address www.friendkitchencabinets.com (matches the brand). friendkitchencabinets.ca (old site), friendskitchencabinets.com and friendskitchencabinets.ca redirect to it (308). All four are owned; auto-renew is off (they end May 11 to Jun 29, 2027) and must be turned back on.
+- **Domains (GoDaddy):** main address www.friendskitchencabinets.com for now; the other three redirect to it (308). Sahib plans to move everything to one short domain later (e.g. friend.cab). All four are owned; auto-renew is off (they end May 11 to Jun 29, 2027) and must be turned back on.
 - **Shop / showroom:** 266 Rutherford Road South, Unit #13, Brampton, ON L6W 3X3
 - **Service area:** Greater Toronto Area (GTA), Ontario, Canada. Suggested city list for SEO copy: Brampton, Mississauga, Toronto, Vaughan, Caledon, Oakville, Milton (TODO: confirm)
 - **Phone:** 289-505-2828
