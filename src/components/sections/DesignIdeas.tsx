@@ -48,8 +48,8 @@ export default function DesignIdeas() {
           </p>
         </div>
 
-        <figure className="depth depth-1">
-          <div className="redraw relative aspect-[4/5] overflow-hidden rounded-2xl shadow-soft sm:aspect-[4/3] lg:aspect-[4/5]">
+        <figure className="depth depth-2">
+          <div className="redraw wipe relative aspect-[4/5] overflow-hidden rounded-2xl shadow-soft sm:aspect-[4/3] lg:aspect-[4/5]">
             <Image src="/images/kitchens/white-shaker-kitchen-island.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover brightness-90 grayscale" />
             <div className="redraw-after absolute inset-0">
               <Image src="/images/kitchens/white-shaker-kitchen-island.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover" />

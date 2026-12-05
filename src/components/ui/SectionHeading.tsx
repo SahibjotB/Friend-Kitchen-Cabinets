@@ -1,3 +1,5 @@
+import RevealText from "@/components/motion/RevealText";
+
 export default function SectionHeading({
   eyebrow,
   title,
@@ -12,7 +14,7 @@ export default function SectionHeading({
   light?: boolean;
 }) {
   return (
-    <div className="reveal max-w-2xl">
+    <div className="max-w-2xl">
       <p className={`flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] ${light ? "text-brass" : "text-walnut"}`}>
         {eyebrow}
         {/* blueprint dimension line that draws itself in */}
@@ -22,9 +24,9 @@ export default function SectionHeading({
         </span>
       </p>
       <h2 id={id} className={`mt-2 text-[2rem] font-semibold sm:text-[2.6rem] ${light ? "text-linen" : ""}`}>
-        {title}
+        <RevealText text={title} />
       </h2>
-      {intro && <p className={`mt-3 text-lg ${light ? "text-sage" : "text-graphite"}`}>{intro}</p>}
+      {intro && <p className={`reveal mt-3 text-lg ${light ? "text-sage" : "text-graphite"}`}>{intro}</p>}
     </div>
   );
 }

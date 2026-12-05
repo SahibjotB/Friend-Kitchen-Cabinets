@@ -235,21 +235,40 @@
 }
 
 /* ── Home sections: layered parallax ─────────────────────────────────────── */
-@keyframes depth { from { transform: translateY(var(--d-from)); } to { transform: translateY(var(--d-to)); } }
+@keyframes depth { from { transform: translateY(var(--d-from)) rotate(var(--r-from, 0deg)); } to { transform: translateY(var(--d-to)) rotate(var(--r-to, 0deg)); } }
 @keyframes redraw-clip { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes redraw-scan { from { left: 0%; opacity: 1; } 95% { opacity: 1; } to { left: 100%; opacity: 0; } }
 .redraw-scan { display: none; }
 .depth-1 { --d-from: 2.5rem; --d-to: -2.5rem; }
 .depth-2 { --d-from: 6rem; --d-to: -6rem; }
-.depth-3 { --d-from: 10rem; --d-to: -10rem; }
+.depth-3 { --d-from: 12rem; --d-to: -12rem; }
+.depth-4 { --d-from: 18rem; --d-to: -18rem; }
+.tilt-l { --r-from: -5deg; --r-to: 3deg; }
+.tilt-r { --r-from: 6deg; --r-to: -3deg; }
+/* sketch cards: pencil lines first, then the photo develops and the lines fade */
+.sketch-photo { opacity: clamp(0, calc((var(--p) - 0.72) * 4), 1); filter: grayscale(calc(1 - clamp(0, calc((var(--p) - 0.8) * 5), 1))); }
+.sketch-lines { opacity: clamp(0, calc((1 - var(--p)) * 4), 1); }
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(122 82 50 / 0.35); }
+.word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.word > span { display: inline-block; }
+@keyframes word-up { from { transform: translateY(110%) rotate(6deg); } to { transform: none; } }
+@keyframes wipe-in { from { clip-path: inset(100% 0 0 0 round 1rem); transform: scale(1.18); } to { clip-path: inset(0 0 0 0 round 1rem); transform: none; } }
+@keyframes marquee { from { transform: translateX(5%); } to { transform: translateX(-45%); } }
+@keyframes marquee-rev { from { transform: translateX(-45%); } to { transform: translateX(5%); } }
+@keyframes parallax-deep { from { transform: translateY(-18%) scale(1.45); } to { transform: translateY(18%) scale(1.45); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .depth { animation: depth linear both; animation-timeline: view(); animation-range: cover; }
+    .word > span { animation: word-up linear both; animation-timeline: view(); animation-range: entry calc(5% + var(--i) * 3%) entry calc(75% + var(--i) * 3%); }
+    .wipe { animation: wipe-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .marquee { animation: marquee linear both; animation-timeline: view(); animation-range: cover; }
+    .marquee-rev { animation-name: marquee-rev; }
+    .parallax-deep { animation: parallax-deep linear both; animation-timeline: view(); animation-range: cover; }
     .redraw { view-timeline-name: --redraw; }
     .redraw-after { animation: redraw-clip linear both; animation-timeline: --redraw; animation-range: cover 25% cover 60%; }
     .redraw-scan { display: block; animation: redraw-scan linear both; animation-timeline: --redraw; animation-range: cover 25% cover 60%; }
   }
 }
 @media (max-width: 1023px) {
-  .depth-2, .depth-3 { --d-from: 3rem; --d-to: -3rem; }
+  .depth-2, .depth-3, .depth-4 { --d-from: 4rem; --d-to: -4rem; }
 }

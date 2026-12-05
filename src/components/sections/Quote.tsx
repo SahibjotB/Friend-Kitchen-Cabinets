@@ -7,7 +7,7 @@ export default function Quote() {
     <section id="quote" aria-labelledby="quote-title" className="relative overflow-hidden py-24 text-white sm:py-32">
       {/* photo backdrop drifts slower than the page */}
       <div aria-hidden="true" className="absolute inset-0">
-        <div className="parallax absolute inset-0">
+        <div className="parallax-deep absolute inset-0">
           <Image src="/images/kitchens/navy-white-two-tone-kitchen.jpg" alt="" fill sizes="100vw" className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-blueprint-900/85" />
