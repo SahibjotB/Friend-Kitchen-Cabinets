@@ -9,7 +9,7 @@ import { buttonClass } from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
 import { company } from "@/data/company";
 import StudioControls, { type TabId } from "@/components/ui/StudioControls";
-import { CABINETS, COUNTERS, DEFAULT_CONFIG, HARDWARE, ISLANDS, STYLES, describe, findFinish, type StudioConfig } from "@/data/studio";
+import { CABINETS, COUNTERS, HARDWARE, ISLANDS, ROOMS, ROOM_IDS, STYLES, describe, findFinish, type RoomId, type StudioConfig } from "@/data/studio";
 
 // Fraction of the section's scroll where the story ends and the studio takes over (matches STORY_END in BlueprintScene).
 const STORY_END = 0.84;
@@ -19,15 +19,37 @@ const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.le
 const BlueprintScene = dynamic(() => import("@/components/three/BlueprintScene"), { ssr: false });
 const noopSubscribe = () => () => {};
 
-// Start of each chapter as a fraction of the section's scroll (matches PHASES in BlueprintScene).
-const chapters = [
-  { at: 0, tag: "Plan", title: "It starts on paper", text: "We measure every wall, window and outlet, then draw your room to the millimetre." },
-  { at: 0.14, tag: "Today", title: "Your kitchen, as it is", text: "Dated doors, wasted corners and never enough drawers. We've seen it all." },
-  { at: 0.24, tag: "Demolition", title: "Out with the old", text: "Our crew takes the old cabinets out cleanly and protects your floors and walls." },
-  { at: 0.46, tag: "Design", title: "Drafted in 3D", text: "Every cabinet is designed in 3D, so you see your new kitchen before we cut a single board." },
-  { at: 0.58, tag: "Build", title: "Built in our Brampton shop", text: "Boxes, drawers, doors and counters are made to fit, then installed piece by piece." },
-  { at: 0.86, tag: "Reveal", title: "Lights on. Welcome home.", text: "A kitchen built around the way your family lives." },
-];
+// Start of each chapter as a fraction of the story's scroll (matches PHASES in BlueprintScene).
+const AT = [0, 0.14, 0.24, 0.46, 0.58, 0.86];
+const TAGS = ["Plan", "Today", "Demolition", "Design", "Build", "Reveal"];
+const COPY: Record<RoomId, [string, string][]> = {
+  kitchen: [
+    ["It starts on paper", "We measure every wall, window and outlet, then draw your room to the millimetre."],
+    ["Your kitchen, as it is", "Dated doors, wasted corners and never enough drawers. We've seen it all."],
+    ["Out with the old", "Our crew takes the old cabinets out cleanly and protects your floors and walls."],
+    ["Drafted in 3D", "Every cabinet is designed in 3D, so you see your new kitchen before we cut a single board."],
+    ["Built in our Brampton shop", "Boxes, drawers, doors and counters are made to fit, then installed piece by piece."],
+    ["Lights on. Welcome home.", "A kitchen built around the way your family lives."],
+  ],
+  closet: [
+    ["It starts on paper", "We measure the room, the ceiling and every wardrobe you own."],
+    ["Your closet, as it is", "Bifold doors, one wire shelf and clothes piled on the floor."],
+    ["Out with the old", "The old doors, shelving and dresser come out in an afternoon."],
+    ["Drafted in 3D", "Long hang, double hang, drawers and shelves, planned around your clothes."],
+    ["Built in our Brampton shop", "Panels, rods and drawers go up piece by piece, then the island lands."],
+    ["Lights on. Get dressed.", "A walk-in closet where everything has a place."],
+  ],
+  vanity: [
+    ["It starts on paper", "We measure the walls, plumbing and window so everything lines up."],
+    ["Your washroom, as it is", "A dated vanity, a tired mirror and a tub that takes up the room."],
+    ["Out with the old", "Vanity, mirror and the old tub come out cleanly."],
+    ["Drafted in 3D", "A floating double vanity and linen tower, planned around your plumbing."],
+    ["Built in our Brampton shop", "Vanity, counter, sinks and mirrors are installed piece by piece."],
+    ["Lights on. Unwind.", "A washroom that feels like a spa every morning."],
+  ],
+};
+const chaptersFor = (room: RoomId) => COPY[room].map(([title, text], i) => ({ at: AT[i], tag: TAGS[i], title, text }));
+const chapters = chaptersFor("kitchen");
 
 export default function BuildStory() {
   // Server render assumes 3D (the landing must not jump); no-WebGL devices switch to the static story.
@@ -41,7 +63,8 @@ export default function BuildStory() {
   const [ready, setReady] = useState(false);
   const [studio, setStudio] = useState(false);
   const studioRef = useRef(false);
-  const [config, setConfig] = useState<StudioConfig>(DEFAULT_CONFIG);
+  const [room, setRoom] = useState<RoomId>("kitchen");
+  const [config, setConfig] = useState<StudioConfig>(ROOMS.kitchen.defaults);
   const [tab, setTab] = useState<TabId>("style");
   const [flash, setFlash] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
@@ -66,7 +89,7 @@ export default function BuildStory() {
         document.documentElement.dataset.story = inStudio ? "done" : "playing";
       }
       let c = 0;
-      chapters.forEach((ch, i) => sp >= ch.at && (c = i));
+      AT.forEach((at, i) => sp >= at && (c = i));
       if (c !== last) {
         last = c;
         setChapter(c);
@@ -142,31 +165,45 @@ export default function BuildStory() {
   const surprise = () =>
     update({ style: pick(STYLES).id, cabinets: pick(CABINETS).id, island: pick(ISLANDS).id, counter: pick(COUNTERS).id, hardware: pick(HARDWARE).id });
   const quoteThis = () => {
-    const text = `My design from the studio: ${describe(config)}.`;
+    const text = `My design from the studio: ${describe(config, room)}.`;
     try {
       sessionStorage.setItem("fkc-design", text);
     } catch {}
     window.dispatchEvent(new CustomEvent("fkc:design", { detail: text }));
   };
-  const spec: [string, string][] = [
-    ["Door", STYLES.find((st) => st.id === config.style)!.label],
-    ["Cabinets", findFinish(CABINETS, config.cabinets).label],
-    ["Island", config.island === "match" ? "Matching" : findFinish(ISLANDS, config.island).label],
-    ["Counter", findFinish(COUNTERS, config.counter).label],
-    ["Hardware", findFinish(HARDWARE, config.hardware).label],
-  ];
+  const specValue: Record<string, string> = {
+    style: STYLES.find((st) => st.id === config.style)!.label,
+    cabinets: findFinish(CABINETS, config.cabinets).label,
+    island: config.island === "match" ? "Matching" : findFinish(ISLANDS, config.island).label,
+    counter: findFinish(COUNTERS, config.counter).label,
+    hardware: findFinish(HARDWARE, config.hardware).label,
+  };
+  const spec: [string, string][] = ROOMS[room].tabs.map(([k, label]) => [label.replace("Door style", "Door"), specValue[k]]);
+
+  // Switching rooms replays the story from the top for that room.
+  const switchRoom = (r: RoomId) => {
+    if (r === room) return;
+    setRoom(r);
+    setConfig(ROOMS[r].defaults);
+    setTab("style");
+    yaw.current = 0;
+    const el = section.current;
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" });
+  };
 
   if (tier === "none") return <StaticStory />;
 
+  const chapters = chaptersFor(room);
   const ch = chapters[chapter];
   const last = chapter === chapters.length - 1;
+  const roomDef = ROOMS[room];
 
   return (
     <section ref={section} id="our-process-3d" aria-label="How we rebuild your kitchen" className="relative h-[640svh] bg-blueprint">
       <div ref={stage} className={`sticky top-0 h-[100svh] touch-pan-y overflow-hidden bp-grid ${studio ? "cursor-grab active:cursor-grabbing" : ""}`}>
         {load && (
           <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-            <BlueprintScene progress={progress} high={tier === "high"} active={near} config={config} yaw={yaw} onReady={() => setReady(true)} />
+            <BlueprintScene room={room} progress={progress} high={tier === "high"} active={near} config={config} yaw={yaw} onReady={() => setReady(true)} />
           </div>
         )}
 
@@ -186,9 +223,9 @@ export default function BuildStory() {
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
           </button>
         </div>
-        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-3 top-[5.25rem] flex items-center justify-between px-3 transition-opacity duration-500 sm:inset-x-6 sm:top-[6.5rem] sm:px-5 ${studio ? "opacity-0" : ""}`}>
-          <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">Sheet A-01 · Kitchen renovation</span>
-          <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">
+        <div inert={studio} className={`pointer-events-none absolute inset-x-3 top-[5rem] flex items-center justify-between gap-3 px-3 transition-opacity duration-500 sm:inset-x-6 sm:top-[6.25rem] sm:px-5 ${studio ? "opacity-0" : ""}`}>
+          <RoomSwitch room={room} onPick={switchRoom} />
+          <span aria-hidden="true" className="bp-mono shrink-0 text-[0.62rem] uppercase text-blueprint-line sm:text-xs">
             Phase {String(chapter + 1).padStart(2, "0")}/{String(chapters.length).padStart(2, "0")}
           </span>
         </div>
@@ -210,7 +247,7 @@ export default function BuildStory() {
               <p className="bp-mono text-xs uppercase text-brass">Custom cabinetry · Brampton &amp; the GTA</p>
               <h1 className="mt-2 text-[2.6rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">{company.tagline}</h1>
               <p className="mt-3 max-w-md text-[1.05rem] text-blueprint-line sm:text-lg">
-                Scroll to watch us tear out an old kitchen and build a new one. Then design your own.
+                Scroll to watch us tear out an old {roomDef.noun} and build a new one. Then design your own.
               </p>
             </div>
           ) : (
@@ -246,12 +283,15 @@ export default function BuildStory() {
             studio ? "is-open" : ""
           }`}
         >
-          <p className="bp-mono text-[0.68rem] uppercase text-brass">Sheet A-02 · Design studio · Live</p>
+          <div className="mb-3 flex items-center justify-between gap-3 lg:mb-5">
+            <p className="bp-mono whitespace-nowrap text-[0.68rem] uppercase text-brass">Design studio</p>
+            <RoomSwitch room={room} onPick={switchRoom} compact />
+          </div>
           <h2 className="mt-1 text-[1.6rem] font-semibold leading-tight text-white lg:text-5xl">Now make it yours</h2>
           <p className="mb-3 hidden text-white/75 lg:mt-3 lg:mb-6 lg:block lg:text-lg">
-            This is the kitchen we just built. Change the doors, colours, counter and hardware and watch us rebuild it.
+            This is the {roomDef.noun} we just built. Change the doors, colours, counter and hardware and watch us rebuild it.
           </p>
-          <StudioControls tab={tab} setTab={setTab} config={config} update={update} surprise={surprise} quoteThis={quoteThis} />
+          <StudioControls tabs={roomDef.tabs} tab={tab} setTab={setTab} config={config} update={update} surprise={surprise} quoteThis={quoteThis} />
         </div>
         {studio && (
           <>
@@ -269,7 +309,7 @@ export default function BuildStory() {
                 </div>
               ))}
             </dl>
-            <p className="sr-only" aria-live="polite">Current design: {describe(config)}.</p>
+            <p className="sr-only" aria-live="polite">Current design: {describe(config, room)}.</p>
           </>
         )}
 
@@ -288,6 +328,31 @@ export default function BuildStory() {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** Kitchen / Closet / Vanity: which room the story builds. */
+function RoomSwitch({ room, onPick, compact = false }: { room: RoomId; onPick: (r: RoomId) => void; compact?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label="Pick a room to build" className="pointer-events-auto flex rounded-full border border-blueprint-line/40 bg-blueprint-900/60 p-1 backdrop-blur">
+      {ROOM_IDS.map((r) => {
+        const on = r === room;
+        return (
+          <button
+            key={r}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(r)}
+            className={`bp-mono rounded-full uppercase transition-colors ${compact ? "min-h-8 px-2.5 text-[0.6rem]" : "min-h-9 px-3 text-[0.66rem] sm:px-4 sm:text-[0.72rem]"} ${
+              on ? "bg-brass text-blueprint-900" : "text-blueprint-line hover:text-white"
+            }`}
+          >
+            {ROOMS[r].label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

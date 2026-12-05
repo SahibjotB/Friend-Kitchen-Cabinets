@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/Button";
-import { CABINETS, COUNTERS, HARDWARE, ISLANDS, STYLES, type Finish, type StudioConfig } from "@/data/studio";
+import { CABINETS, COUNTERS, HARDWARE, ISLANDS, STYLES, type Finish, type StudioConfig, type TabKey } from "@/data/studio";
 
-export type TabId = "style" | "cabinets" | "island" | "counter" | "hardware";
-const TABS: { id: TabId; label: string }[] = [
-  { id: "style", label: "Door style" },
-  { id: "cabinets", label: "Cabinets" },
-  { id: "island", label: "Island" },
-  { id: "counter", label: "Counter" },
-  { id: "hardware", label: "Hardware" },
-];
+export type TabId = TabKey;
 
 export default function StudioControls({
   tab,
@@ -20,7 +13,9 @@ export default function StudioControls({
   update,
   surprise,
   quoteThis,
+  tabs,
 }: {
+  tabs: [TabId, string][];
   tab: TabId;
   setTab: (t: TabId) => void;
   config: StudioConfig;
@@ -32,7 +27,7 @@ export default function StudioControls({
   return (
     <div>
       <div role="tablist" aria-label="Design options" className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
-        {TABS.map((t, i) => (
+        {tabs.map(([id, label]) => ({ id, label })).map((t, i) => (
           <button
             key={t.id}
             role="tab"

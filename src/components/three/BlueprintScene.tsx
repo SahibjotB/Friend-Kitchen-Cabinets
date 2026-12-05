@@ -11,8 +11,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { makeWoodTexture } from "./textures";
-import { POP, SCAN, WHITE, applyItem, createItems, createLibrary, createPendants, createScanBeam } from "./kitchenModel";
-import type { StudioConfig } from "@/data/studio";
+import { FOOTPRINT, POP, SCAN, WHITE, applyItem, createItems, createLibrary, createPendants, createScanBeam } from "./kitchenModel";
+import type { RoomId, StudioConfig } from "@/data/studio";
 
 type V3 = [number, number, number];
 export type ProgressRef = React.RefObject<number>;
@@ -50,7 +50,7 @@ const LINE = new THREE.Color("#9cc7f2");
 type Piece = { s: V3; p: V3; mat: string; order?: number; from?: V3 };
 
 // Room: 5.2m back wall (x -2.6..2.6) at z=0, left wall at x=-2.6, ceiling 2.7m.
-const OLD: Piece[] = [
+const OLD_KITCHEN: Piece[] = [
   // dated honey-oak bases + laminate top
   ...[-2.15, -1.45, -0.75, -0.05, 0.65].map((x) => ({ s: [0.68, 0.86, 0.6] as V3, p: [x, 0.43, 0.32] as V3, mat: "oldOak" })),
   { s: [3.5, 0.04, 0.64], p: [-0.75, 0.88, 0.33], mat: "laminate" },
@@ -61,6 +61,28 @@ const OLD: Piece[] = [
   { s: [0.8, 1.75, 0.7], p: [1.55, 0.875, 0.36], mat: "oldWhite" },
   { s: [0.62, 0.92, 0.62], p: [2.3, 0.46, 0.33], mat: "oldBeige" },
 ];
+
+// Old reach-in closet: bifold doors, a sagging wire shelf, a tired dresser and a hamper.
+const OLD_CLOSET: Piece[] = [
+  ...[-1.85, -1.25, -0.65, -0.05].map((x) => ({ s: [0.58, 2.1, 0.035] as V3, p: [x, 1.05, 0.64] as V3, mat: "oldWhite" })),
+  { s: [2.5, 0.25, 0.06], p: [-0.95, 2.25, 0.64], mat: "oldBeige" },
+  { s: [2.4, 0.03, 0.4], p: [-0.95, 1.75, 0.22], mat: "oldWhite" },
+  { s: [2.4, 0.03, 0.03], p: [-0.95, 1.65, 0.3], mat: "laminate" },
+  { s: [1.2, 0.9, 0.5], p: [1.35, 0.45, 0.28], mat: "oldOak" },
+  { s: [0.55, 0.65, 0.45], p: [-2.0, 0.33, 1.6], mat: "oldBeige" },
+];
+
+// Old washroom: honey-oak vanity, laminate top, plain mirror, tub/shower combo and toilet.
+const OLD_VANITY: Piece[] = [
+  { s: [1.5, 0.84, 0.55], p: [-1.0, 0.42, 0.3], mat: "oldOak" },
+  { s: [1.6, 0.04, 0.58], p: [-1.0, 0.86, 0.3], mat: "laminate" },
+  { s: [1.4, 0.9, 0.03], p: [-1.0, 1.6, 0.02], mat: "oldWhite" },
+  { s: [1.6, 0.55, 0.75], p: [1.65, 0.28, 0.4], mat: "oldBeige" },
+  { s: [1.6, 1.6, 0.04], p: [1.65, 1.35, 0.02], mat: "oldWhite" },
+  { s: [0.42, 0.75, 0.62], p: [0.3, 0.38, 0.33], mat: "oldWhite" },
+];
+
+const OLD_ROOMS: Record<RoomId, Piece[]> = { kitchen: OLD_KITCHEN, closet: OLD_CLOSET, vanity: OLD_VANITY };
 
 /* ── Materials ───────────────────────────────────────────────────────────── */
 function useMaterials() {
@@ -132,14 +154,15 @@ function usePieces(pieces: Piece[], mats: Record<string, THREE.MeshStandardMater
 }
 
 /* ── The story ───────────────────────────────────────────────────────────── */
-type StoryProps = { progress: ProgressRef; portrait: boolean; config: StudioConfig; yaw: React.RefObject<number>; onReady: () => void };
+type StoryProps = { progress: ProgressRef; portrait: boolean; config: StudioConfig; yaw: React.RefObject<number>; onReady: () => void; room: RoomId };
 
-function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
+function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
   const mats = useMaterials();
+  const OLD = OLD_ROOMS[room];
   const oldInst = usePieces(OLD, mats);
   const lib = useMemo(() => createLibrary(), []);
-  const items = useMemo(() => createItems(lib), [lib]);
-  const pendants = useMemo(() => createPendants(lib), [lib]);
+  const items = useMemo(() => createItems(lib, room), [lib, room]);
+  const pendants = useMemo(() => createPendants(lib, room), [lib, room]);
   const sweep = useMemo(() => createScanBeam(), []);
   // one tiny mesh per finish, shown only while shaders compile on the first frame
   const warm = useMemo(() => {
@@ -196,14 +219,14 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
     );
     // island footprint (dashed rectangle on the floor plan)
     const isl = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.25, 1.05)),
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(FOOTPRINT[room][2], FOOTPRINT[room][3])),
       new THREE.LineDashedMaterial({ color: LINE, dashSize: 0.08, gapSize: 0.06, transparent: true }),
     );
     isl.rotation.x = -Math.PI / 2;
-    isl.position.set(-0.7, 0.005, 2.05);
+    isl.position.set(FOOTPRINT[room][0], 0.005, FOOTPRINT[room][1]);
     isl.computeLineDistances();
     return { g, wallMat, floorMat, outline, dim, isl };
-  }, [mats]);
+  }, [mats, room]);
 
   // blueprint grid
   const grid = useMemo(() => {
@@ -506,7 +529,9 @@ export default function BlueprintScene({
   config,
   yaw,
   onReady,
+  room,
 }: {
+  room: RoomId;
   progress: ProgressRef;
   high: boolean;
   active: boolean;
@@ -530,7 +555,7 @@ export default function BlueprintScene({
         }}
       >
         <ScrollInvalidator />
-        <Story progress={progress} portrait={portrait} config={config} yaw={yaw} onReady={onReady} />
+        <Story key={room} room={room} progress={progress} portrait={portrait} config={config} yaw={yaw} onReady={onReady} />
       </Canvas>
     </div>
   );

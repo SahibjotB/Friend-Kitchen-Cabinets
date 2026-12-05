@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { makeButcherTexture, makeGraniteTexture, makeMarbleTexture, makeWoodTexture } from "./textures";
-import { CABINETS, COUNTERS, HARDWARE, ISLANDS, findFinish, type Finish, type StudioConfig, type StyleId } from "@/data/studio";
+import { CABINETS, COUNTERS, HARDWARE, ISLANDS, findFinish, type Finish, type RoomId, type StudioConfig, type StyleId } from "@/data/studio";
 
 export type V3 = [number, number, number];
 export type Cat = "cab" | "island" | "upper" | "counter" | "hw" | null;
@@ -59,7 +59,7 @@ const DRAWERS: [number, number][] = [
   [0.775, 0.17],
 ];
 
-function layout() {
+function kitchenLayout() {
   const fronts: FrontDef[] = [];
   const bodies: BodyDef[] = [];
   const o = (x: number) => (x + 2.6) / 5.2;
@@ -104,6 +104,105 @@ function layout() {
   return { fronts, bodies };
 }
 
+/* Walk-in closet: wardrobe wall (doors, long hang, drawers + shelves, double hang, doors) and a dresser island. */
+function closetLayout() {
+  const fronts: FrontDef[] = [];
+  const bodies: BodyDef[] = [];
+  const o = (x: number) => (x + 2.6) / 5.2;
+  const T = [-2.1, -1.2, -0.3, 0.6, 1.5];
+  bodies.push({ s: [4.5, 0.08, 0.56], p: [-0.3, 0.04, 0.29], cat: null, fixed: "kick", order: 0, from: [0, -0.6, 0] });
+  T.forEach((x, i) => {
+    const ord = 0.02 + o(x) * 0.3;
+    bodies.push({ s: [0.86, 2.36, 0.012], p: [x, 1.27, 0.006], cat: "cab", order: ord, from: [0, 0, -0.6] });
+    bodies.push({ s: [0.02, 2.38, 0.58], p: [x - 0.43, 1.27, 0.3], cat: "cab", order: ord + 0.01, from: [-0.8, 0, 0] });
+    if (i === T.length - 1) bodies.push({ s: [0.02, 2.38, 0.58], p: [x + 0.43, 1.27, 0.3], cat: "cab", order: ord + 0.02, from: [0.8, 0, 0] });
+    bodies.push({ s: [0.86, 0.025, 0.58], p: [x, 2.45, 0.3], cat: "cab", order: ord + 0.03, from: [0, 1.2, 0] });
+    bodies.push({ s: [0.86, 0.025, 0.58], p: [x, 0.09, 0.3], cat: "cab", order: ord + 0.02, from: [0, -1, 0] });
+    if (i === 0 || i === 4) {
+      [-0.215, 0.215].forEach((dx, k) =>
+        fronts.push({ w: 0.42, h: 2.32, p: [x + dx, 1.27, 0.6], cat: "cab", pull: { o: "v", x: k === 0 ? 0.42 / 2 - 0.05 : -0.42 / 2 + 0.05, y: 0, len: 0.45 }, order: 0.5 + o(x) * 0.2 + k * 0.02, from: [0, 0, 1.2] }),
+      );
+    } else if (i === 2) {
+      [0.2, 0.42, 0.64, 0.86].forEach((y, j) =>
+        fronts.push({ w: 0.84, h: 0.21, p: [x, y, 0.6], cat: "cab", pull: { o: "h", x: 0, y: 0, len: 0.3 }, order: 0.42 + j * 0.02, from: [0, 0, 1.1] }),
+      );
+      bodies.push({ s: [0.84, 0.02, 0.56], p: [x, 0.98, 0.3], cat: "counter", order: 0.4, from: [0, 1, 0] });
+      [1.4, 1.85].forEach((y) => bodies.push({ s: [0.84, 0.025, 0.56], p: [x, y, 0.3], cat: "cab", order: 0.36, from: [0, 1, 0] }));
+      // folded sweaters on the shelves
+      [1.0, 1.425, 1.875].forEach((y, k) =>
+        [-0.24, 0.0, 0.24].forEach((dx, j) => bodies.push({ s: [0.2, 0.12 + ((j + k) % 2) * 0.05, 0.32], p: [x + dx, y + 0.08, 0.32], cat: null, fixed: `cloth${(j + k) % 3}`, order: 0.92 + k * 0.02, from: [0, 0.8, 0] })),
+      );
+    } else {
+      // hanging rods (double hang on the right) with clothes
+      const rods = i === 1 ? [2.2] : [2.2, 1.2];
+      rods.forEach((ry) => {
+        bodies.push({ s: [0.84, 0.024, 0.024], p: [x, ry, 0.3], cat: "hw", order: 0.38, from: [0, 0.6, 0] });
+        const len = i === 1 ? 1.25 : 0.85;
+        for (let j = 0; j < 8; j++)
+          bodies.push({ s: [0.045, len - (j % 3) * 0.12, 0.44], p: [x - 0.33 + j * 0.094, ry - 0.03 - (len - (j % 3) * 0.12) / 2, 0.3], cat: null, fixed: `cloth${j % 3}`, order: 0.9 + j * 0.008, from: [0, 1.2, 0] });
+      });
+      bodies.push({ s: [0.84, 0.025, 0.56], p: [x, 2.3, 0.3], cat: "cab", order: 0.36, from: [0, 1, 0] });
+    }
+  });
+  // dresser island
+  bodies.push({ s: [1.8, 0.84, 0.8], p: [-0.3, 0.46, 2.0], cat: "island", order: 0.7, from: [0, -1.4, 0] });
+  [-0.75, 0.15].forEach((x, c) =>
+    [0.2, 0.47, 0.74].forEach((y, r) =>
+      fronts.push({ w: 0.86, h: 0.25, p: [x, y, 2.4], cat: "island", pull: { o: "h", x: 0, y: 0, len: 0.3 }, order: 0.76 + c * 0.03 + r * 0.015, from: [0, 0, 1.2] }),
+    ),
+  );
+  bodies.push({ s: [1.95, 0.04, 0.95], p: [-0.3, 0.9, 2.0], cat: "counter", order: 0.86, from: [0, 1.5, 0] });
+  return { fronts, bodies };
+}
+
+/* Washroom: floating double vanity, framed mirrors, linen tower, glass shower and a tub. */
+function vanityLayout() {
+  const fronts: FrontDef[] = [];
+  const bodies: BodyDef[] = [];
+  bodies.push({ s: [2.0, 0.52, 0.54], p: [-0.9, 0.58, 0.27], cat: "cab", order: 0.05, from: [0, -1.3, 0] });
+  [-1.65, -1.15, -0.65, -0.15].forEach((x, k) =>
+    fronts.push({ w: 0.49, h: 0.5, p: [x, 0.58, 0.54], cat: "cab", pull: { o: "h", x: 0, y: 0.17, len: 0.2 }, order: 0.25 + k * 0.03, from: [0, 0, 1.1] }),
+  );
+  bodies.push({ s: [2.1, 0.04, 0.58], p: [-0.9, 0.86, 0.29], cat: "counter", order: 0.4, from: [0, 1.5, 0] });
+  [-1.4, -0.4].forEach((x, k) => {
+    bodies.push({ s: [0.44, 0.07, 0.34], p: [x, 0.915, 0.3], cat: null, fixed: "porcelain", order: 0.48 + k * 0.02, from: [0, 1, 0] });
+    bodies.push({ s: [0.025, 0.2, 0.025], p: [x, 0.98, 0.07], cat: "hw", order: 0.52 + k * 0.02, from: [0, 0.8, 0] });
+    bodies.push({ s: [0.025, 0.025, 0.12], p: [x, 1.07, 0.12], cat: "hw", order: 0.53 + k * 0.02, from: [0, 0.8, 0] });
+    // mirror with a frame in the hardware finish
+    bodies.push({ s: [0.66, 0.82, 0.012], p: [x, 1.55, 0.012], cat: null, fixed: "mirror", order: 0.58 + k * 0.03, from: [0, 0, 0.8] });
+    bodies.push({ s: [0.7, 0.025, 0.025], p: [x, 1.975, 0.02], cat: "hw", order: 0.6 + k * 0.03, from: [0, 0.6, 0] });
+    bodies.push({ s: [0.7, 0.025, 0.025], p: [x, 1.125, 0.02], cat: "hw", order: 0.6 + k * 0.03, from: [0, -0.6, 0] });
+    bodies.push({ s: [0.025, 0.86, 0.025], p: [x - 0.34, 1.55, 0.02], cat: "hw", order: 0.61 + k * 0.03, from: [-0.6, 0, 0] });
+    bodies.push({ s: [0.025, 0.86, 0.025], p: [x + 0.34, 1.55, 0.02], cat: "hw", order: 0.61 + k * 0.03, from: [0.6, 0, 0] });
+  });
+  // linen tower
+  bodies.push({ s: [0.5, 2.1, 0.42], p: [0.45, 1.12, 0.21], cat: "cab", order: 0.66, from: [1.4, 0, 0] });
+  fronts.push({ w: 0.48, h: 0.98, p: [0.45, 1.62, 0.42], cat: "cab", pull: { o: "v", x: -0.48 / 2 + 0.05, y: -0.98 / 2 + 0.12 }, order: 0.72, from: [0, 0, 1.1] });
+  fronts.push({ w: 0.48, h: 1.02, p: [0.45, 0.6, 0.42], cat: "cab", pull: { o: "v", x: -0.48 / 2 + 0.05, y: 1.02 / 2 - 0.12 }, order: 0.74, from: [0, 0, 1.1] });
+  // shower
+  bodies.push({ s: [1.4, 0.06, 1.1], p: [1.85, 0.03, 0.55], cat: null, fixed: "porcelain", order: 0.1, from: [0, -0.6, 0] });
+  bodies.push({ s: [1.4, 2.3, 0.02], p: [1.85, 1.15, 0.012], cat: null, fixed: "tile", order: 0.15, from: [0, 0, -0.6] });
+  bodies.push({ s: [0.012, 2.0, 1.1], p: [1.15, 1.06, 0.55], cat: null, fixed: "glassPane", order: 0.8, from: [0, 1.4, 0] });
+  bodies.push({ s: [0.22, 0.02, 0.22], p: [1.85, 2.1, 0.32], cat: "hw", order: 0.82, from: [0, 0.8, 0] });
+  bodies.push({ s: [0.02, 0.02, 0.3], p: [1.85, 2.13, 0.16], cat: "hw", order: 0.82, from: [0, 0.8, 0] });
+  // freestanding tub
+  bodies.push({ s: [1.6, 0.55, 0.78], p: [-0.9, 0.28, 2.1], cat: null, fixed: "porcelain", order: 0.86, from: [0, -1.2, 0] });
+  bodies.push({ s: [1.44, 0.04, 0.62], p: [-0.9, 0.54, 2.1], cat: null, fixed: "water", order: 0.9, from: [0, 0.6, 0] });
+  bodies.push({ s: [0.03, 0.9, 0.03], p: [-1.85, 0.45, 2.1], cat: "hw", order: 0.92, from: [0, 1, 0] });
+  return { fronts, bodies };
+}
+
+function layout(room: RoomId) {
+  return room === "closet" ? closetLayout() : room === "vanity" ? vanityLayout() : kitchenLayout();
+}
+
+/** Dashed footprint drawn on the floor plan: [x, z, width, depth]. */
+export const FOOTPRINT: Record<RoomId, [number, number, number, number]> = {
+  kitchen: [-0.7, 2.05, 2.25, 1.05],
+  closet: [-0.3, 2.0, 1.95, 0.95],
+  vanity: [-0.9, 2.1, 1.6, 0.78],
+};
+
 /* ── Materials ──────────────────────────────────────────────────────────── */
 export type Library = ReturnType<typeof createLibrary>;
 
@@ -140,6 +239,14 @@ export function createLibrary() {
     steel: new THREE.MeshStandardMaterial({ color: "#cfd3d7", roughness: 0.3, metalness: 0.4 }),
     glass: new THREE.MeshStandardMaterial({ color: "#14181d", roughness: 0.1, metalness: 0.3 }),
     bulb: new THREE.MeshStandardMaterial({ color: "#fff3dc", emissive: "#ffcf8a", emissiveIntensity: 0 }),
+    porcelain: new THREE.MeshStandardMaterial({ color: "#f7f7f4", roughness: 0.15 }),
+    mirror: new THREE.MeshStandardMaterial({ color: "#dfe8ec", emissive: "#3a4a55", emissiveIntensity: 0.25, roughness: 0.08, metalness: 0.05 }),
+    tile: new THREE.MeshStandardMaterial({ color: "#dfe3e1", roughness: 0.35 }),
+    glassPane: new THREE.MeshStandardMaterial({ color: "#d6eef2", roughness: 0.05, transparent: true, opacity: 0.22 }),
+    water: new THREE.MeshStandardMaterial({ color: "#bfe0ea", roughness: 0.05, transparent: true, opacity: 0.7 }),
+    cloth0: new THREE.MeshStandardMaterial({ color: "#2f3a4f", roughness: 0.9 }),
+    cloth1: new THREE.MeshStandardMaterial({ color: "#c8b59a", roughness: 0.9 }),
+    cloth2: new THREE.MeshStandardMaterial({ color: "#8a4a3a", roughness: 0.9 }),
   };
   const resolve = (cat: Cat, c: StudioConfig): [string, THREE.MeshStandardMaterial] => {
     switch (cat) {
@@ -255,8 +362,8 @@ function setMat(g: THREE.Object3D, m: THREE.Material) {
   });
 }
 
-export function createItems(lib: Library): Item[] {
-  const { fronts, bodies } = layout();
+export function createItems(lib: Library, room: RoomId = "kitchen"): Item[] {
+  const { fronts, bodies } = layout(room);
   const out: Item[] = [];
   bodies.forEach((d) => {
     const root = new THREE.Group();
@@ -310,27 +417,47 @@ export function applyItem(lib: Library, it: Item, c: StudioConfig, now: number, 
 }
 
 /** Pendants over the island; the shades follow the hardware finish. */
-export function createPendants(lib: Library) {
+export function createPendants(lib: Library, room: RoomId = "kitchen") {
   const g = new THREE.Group();
   const shades: THREE.Mesh[] = [];
-  [-1.3, -0.7, -0.1].forEach((x) => {
+  if (room === "vanity") {
+    // wall sconces beside the mirrors
+    [-1.9, -0.9, 0.1].forEach((x) => {
+      const arm = new THREE.Mesh(barGeo, lib.fixed.steel);
+      arm.scale.y = 0.12;
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(x, 1.72, 0.07);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.16, 20, 1, true), lib.fixed.upper);
+      shade.position.set(x, 1.72, 0.14);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), lib.fixed.bulb);
+      bulb.position.set(x, 1.7, 0.14);
+      shades.push(arm, shade);
+      g.add(arm, shade, bulb);
+    });
+    return { g, shades };
+  }
+  const xs = room === "closet" ? [-0.9, -0.3, 0.3] : [-1.3, -0.7, -0.1];
+  const z = room === "closet" ? 2.0 : 2.05;
+  xs.forEach((x) => {
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.8, 6), lib.fixed.kick);
-    cord.position.set(x, 2.35, 2.05);
+    cord.position.set(x, 2.35, z);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.17, 28, 1, true), lib.fixed.upper);
-    shade.position.set(x, 1.95, 2.05);
+    shade.position.set(x, 1.95, z);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), lib.fixed.bulb);
-    bulb.position.set(x, 1.9, 2.05);
+    bulb.position.set(x, 1.9, z);
     shades.push(shade);
     g.add(cord, shade, bulb);
   });
-  // fridge handles
-  [0.65, 1.55].forEach((y) => {
-    const hm = new THREE.Mesh(barGeo, lib.fixed.steel);
-    hm.scale.y = y > 1 ? 0.7 : 0.5;
-    hm.position.set(1.58, y, 0.72);
-    shades.push(hm);
-    g.add(hm);
-  });
+  if (room === "kitchen") {
+    // fridge handles
+    [0.65, 1.55].forEach((y) => {
+      const hm = new THREE.Mesh(barGeo, lib.fixed.steel);
+      hm.scale.y = y > 1 ? 0.7 : 0.5;
+      hm.position.set(1.58, y, 0.72);
+      shades.push(hm);
+      g.add(hm);
+    });
+  }
   return { g, shades };
 }
 

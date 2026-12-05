@@ -29,6 +29,7 @@ export const CABINETS: Finish[] = [
 export const ISLANDS: Finish[] = [
   { id: "match", label: "Match cabinets", swatch: "conic-gradient(#2a3c63 0 25%,#8b9a82 0 50%,#f2eee6 0 75%,#c79a64 0)" },
   { id: "oak", label: "Natural oak", swatch: "linear-gradient(135deg,#c79a64,#a87745)", tex: "oak", rough: 0.55 },
+  { id: "walnut", label: "Walnut", swatch: "linear-gradient(135deg,#6f4a2d,#4b301c)", tex: "walnut", rough: 0.5 },
   { id: "navy", label: "Midnight navy", swatch: "#2a3c63", color: "#2a3c63", rough: 0.5 },
   { id: "sage", label: "Sage green", swatch: "#8b9a82", color: "#8b9a82", rough: 0.55 },
   { id: "charcoal", label: "Matte charcoal", swatch: "#34383d", color: "#34383d", rough: 0.7 },
@@ -54,9 +55,38 @@ export const DEFAULT_CONFIG: StudioConfig = { style: "shaker", cabinets: "navy",
 
 export const findFinish = (list: Finish[], id: string) => list.find((f) => f.id === id) ?? list[0];
 
-export function describe(c: StudioConfig) {
+export type RoomId = "kitchen" | "closet" | "vanity";
+export type TabKey = "style" | "cabinets" | "island" | "counter" | "hardware";
+
+export const ROOMS: Record<RoomId, { label: string; noun: string; tabs: [TabKey, string][]; defaults: StudioConfig }> = {
+  kitchen: {
+    label: "Kitchen",
+    noun: "kitchen",
+    tabs: [["style", "Door style"], ["cabinets", "Cabinets"], ["island", "Island"], ["counter", "Counter"], ["hardware", "Hardware"]],
+    defaults: DEFAULT_CONFIG,
+  },
+  closet: {
+    label: "Closet",
+    noun: "closet",
+    tabs: [["style", "Door style"], ["cabinets", "Finish"], ["island", "Island"], ["counter", "Island top"], ["hardware", "Hardware"]],
+    defaults: { style: "slab", cabinets: "white", island: "walnut", counter: "calacatta", hardware: "brass" },
+  },
+  vanity: {
+    label: "Vanity",
+    noun: "washroom",
+    tabs: [["style", "Door style"], ["cabinets", "Vanity"], ["counter", "Counter"], ["hardware", "Hardware"]],
+    defaults: { style: "shaker", cabinets: "sage", island: "match", counter: "calacatta", hardware: "brass" },
+  },
+};
+export const ROOM_IDS = Object.keys(ROOMS) as RoomId[];
+
+export function describe(c: StudioConfig, room: RoomId = "kitchen") {
   const style = STYLES.find((s) => s.id === c.style)?.label ?? c.style;
   const cab = findFinish(CABINETS, c.cabinets).label;
+  const hw = findFinish(HARDWARE, c.hardware).label;
+  const top = findFinish(COUNTERS, c.counter).label;
+  if (room === "vanity") return `Washroom vanity: ${style} doors in ${cab}, ${top} counter, ${hw} hardware`;
   const isl = c.island === "match" ? `${cab} (matching)` : findFinish(ISLANDS, c.island).label;
-  return `${style} doors in ${cab}, ${isl} island, ${findFinish(COUNTERS, c.counter).label} counters, ${findFinish(HARDWARE, c.hardware).label} hardware`;
+  if (room === "closet") return `Walk-in closet: ${style} doors in ${cab}, ${isl} island with ${top} top, ${hw} hardware`;
+  return `Kitchen: ${style} doors in ${cab}, ${isl} island, ${top} counters, ${hw} hardware`;
 }
