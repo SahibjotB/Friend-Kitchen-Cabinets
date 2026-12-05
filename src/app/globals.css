@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-linen: #f6f3ee;
+  --color-sage: #cdd2cb;
+  --color-sage-50: #e7eae5;
+  --color-charcoal: #22262a;
+  --color-graphite: #4a5056;
+  --color-oak: #946538; /* darkened from #b8875a so white button text passes WCAG AA */
+  --color-oak-light: #b8875a;
+  --color-oak-700: #9a6d43;
+  --color-walnut: #7a5232;
+  --color-brass: #c9a45c;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 12px;
+  --shadow-soft: 0 1px 2px rgb(34 38 42 / 0.06), 0 8px 24px -8px rgb(34 38 42 / 0.18);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-linen text-charcoal font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    @apply font-display text-charcoal;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid var(--color-oak);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* Anchor targets clear the sticky header */
+  section[id] { scroll-margin-top: 5rem; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
+.hotspot-ring { animation: pulse-ring 1.8s ease-out infinite; }
+
+.container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }

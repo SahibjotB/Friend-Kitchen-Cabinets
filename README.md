@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Friends Kitchen Cabinets website
 
-## Getting Started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · React Three Fiber.
 
-First, run the development server:
-
+## Run it
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Add your photos
+1. Put photos in `public/images/kitchens`, `vanities`, `closets`, `organizers` or `before-after` (JPG, 2400px on the long side).
+2. Edit `src/data/projects.ts`: point `cover`, `gallery` or `beforeAfter` at the new files.
+3. That's it: the portfolio, filters, project pages and before/after slider update by themselves.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Business details (phone, email, address, service area, social links, hours) live in `src/data/company.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 3D hero
+- Built in code (`src/components/three/`), no model downloads. Hotspots are in `src/data/hotspots.ts`.
+- Phones see a fast still image first; the 3D loads on the first tap or scroll. Desktops load it when idle.
+  Devices with no WebGL, reduced motion, data saver or very low memory keep the still image with working hotspots.
+- If you change the camera or scene, re-render the stills (`public/images/brand/hero-still-*.webp`) from `/?poster=1`
+  and update the `poster` hotspot positions.
 
-## Learn More
+## Quote form email
+Set these in Vercel → Project → Settings → Environment Variables (see `.env.example`):
+- `RESEND_API_KEY` from resend.com
+- `QUOTE_FROM_EMAIL` an address on a domain verified in Resend (e.g. quotes@friendskitchencabinets.com)
+- `QUOTE_TO_EMAIL` defaults to friendcabinets@gmail.com
 
-To learn more about Next.js, take a look at the following resources:
+Without them the form still works for visitors, but requests are only written to the server log.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+Import this repo at vercel.com/new, then add the domains in Project → Settings → Domains:
+www.friendskitchencabinets.com as primary, and friendskitchencabinets.com, friendskitchencabinets.ca,
+friendkitchencabinets.ca, friendkitchencabinets.com set to redirect to it.
