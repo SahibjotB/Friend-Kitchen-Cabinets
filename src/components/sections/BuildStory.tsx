@@ -246,8 +246,8 @@ export default function BuildStory() {
       sessionStorage.setItem("fkc-design", text);
     } catch {}
     window.dispatchEvent(new CustomEvent("fkc:design", { detail: text }));
-    // phones have no quote section on the home page: take the design to the contact sheet
-    if (e && window.matchMedia("(max-width: 1023px)").matches) {
+    // the quote form lives on the contact sheet: take the design there
+    if (e) {
       e.preventDefault();
       router.push("/contact#get-quote");
     }
@@ -313,7 +313,7 @@ export default function BuildStory() {
             <span className="min-[420px]:hidden">Skip</span>
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
           </button>
-          <MenuButton className={`lg:hidden ${gated ? "" : phase === "fly" ? "delay-500" : ""}`} />
+          <MenuButton className={`${gated ? "" : phase === "fly" ? "delay-500" : ""}`} />
           </div>
         </div>
         <div inert={studio || gated} className={`pointer-events-none absolute inset-x-3 top-[5rem] flex items-center justify-between gap-3 px-3 transition-opacity sm:inset-x-6 sm:top-[6.25rem] sm:px-5 ${studio || gated ? "opacity-0 duration-300" : "delay-[450ms] duration-500"}`}>
@@ -353,10 +353,7 @@ export default function BuildStory() {
                   <button type="button" onClick={toStudio} className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>
                     Make it yours ↓
                   </button>
-                  <Link href="/#quote" className="hidden min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6 lg:inline-flex">
-                    Free quote
-                  </Link>
-                  <Link href="/contact#get-quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6 lg:hidden">
+                  <Link href="/contact#get-quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6">
                     Free quote
                   </Link>
                 </div>
@@ -563,7 +560,7 @@ function StaticStory() {
           ))}
         </ol>
         <div className="relative mt-10 aspect-[16/9] overflow-hidden border border-blueprint-line/30">
-          <Image src="/images/kitchens/gray-granite-kitchen-1.jpg" alt="A finished kitchen by Friends Kitchen Cabinets" fill sizes="92vw" className="object-cover" />
+          <Image src="/images/kitchens/gray-granite-kitchen-1.jpg" alt="A finished kitchen by Friend Kitchen Cabinets" fill sizes="92vw" className="object-cover" />
         </div>
       </div>
     </section>

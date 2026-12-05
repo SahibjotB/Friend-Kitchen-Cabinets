@@ -290,3 +290,13 @@
 .m-stack > li { position: sticky; top: calc(5rem + var(--i, 0) * 0.85rem); }
 @keyframes m-burst { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 0; } }
 .m-burst { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 2px; background: var(--color-brass); animation: m-burst 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+/* sheet content column: full width on phones, a centred column on bigger screens */
+@layer components {
+  .sheet-x { margin-inline: auto; width: 100%; max-width: 72rem; padding-inline: 1rem; }
+  @media (min-width: 640px) { .sheet-x { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .sheet-x { padding-inline: 2rem; } }
+}
+@media (min-width: 1024px) { .m-stack > li { top: calc(6rem + var(--i, 0) * 1rem); } }
+/* desktop nav: a brass rule draws under the link on hover and stays under the current page */
+.nav-rule { transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.nav-link:hover .nav-rule, .nav-link.is-here .nav-rule { transform: scaleX(1); }

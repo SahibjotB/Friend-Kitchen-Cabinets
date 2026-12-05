@@ -1,5 +1,5 @@
 /**
- * Friends Kitchen Cabinets mark: an "F" built from cabinetry —
+ * Friend Kitchen Cabinets mark: an "F" built from cabinetry —
  * a tall pantry door (the stem) and two drawers (the arms), on a blueprint tile.
  */
 export function LogoMark({ className = "size-9" }: { className?: string }) {
@@ -26,7 +26,7 @@ export default function Logo({ light = true, large = false }: { light?: boolean;
     <span className={`flex items-center ${large ? "gap-4" : "gap-2.5"}`}>
       <LogoMark className={large ? "size-16 sm:size-20" : "size-9"} />
       <span className={`font-display font-semibold leading-none ${large ? "text-[2.1rem] sm:text-[2.6rem]" : "text-[1.15rem]"} ${light ? "text-white" : "text-charcoal"}`}>
-        Friends
+        Friend
         <span className={`bp-mono block font-medium uppercase ${large ? "mt-1.5 text-[0.72rem] sm:text-[0.8rem]" : "mt-0.5 text-[0.6rem]"} tracking-[0.2em] ${light ? "text-blueprint-line" : "text-graphite"}`}>
           Kitchen Cabinets
         </span>

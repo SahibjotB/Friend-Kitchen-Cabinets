@@ -4,7 +4,6 @@ import "./globals.css";
 import { company, fullAddress } from "@/data/company";
 import { services } from "@/data/services";
 import Header from "@/components/ui/Header";
-import Footer from "@/components/ui/Footer";
 import MobileCtaBar from "@/components/ui/MobileCtaBar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -18,8 +17,8 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(company.url),
   title: {
-    default: "Friends Kitchen Cabinets | Custom Kitchens, Vanities & Closets in the GTA",
-    template: "%s | Friends Kitchen Cabinets",
+    default: "Friend Kitchen Cabinets | Custom Kitchens, Vanities & Closets in the GTA",
+    template: "%s | Friend Kitchen Cabinets",
   },
   description:
     "Custom kitchen cabinets, washroom vanities, closets and home organizers, designed in 3D and built in our Brampton shop. Serving families across the GTA. Free quotes.",
@@ -76,10 +75,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">
           {children}
         </main>
-        {/* phones move between sheets with the menu, so the footer is desktop only */}
-        <div className="hidden lg:block">
-          <Footer />
-        </div>
         <MobileCtaBar />
         <script
           type="application/ld+json"

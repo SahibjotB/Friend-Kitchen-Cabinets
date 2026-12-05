@@ -9,9 +9,9 @@ const PROMISES = [
   { t: "Installed by our team", d: "The people who built your cabinets put them in, then leave the room clean.", img: "/images/kitchens/gray-basement-kitchen-1.jpg" },
 ];
 
-export default function MobileProcess() {
+export default function ProcessSheet() {
   return (
-    <div className="lg:hidden">
+    <div>
       <ChapterHero
         href="/process"
         eyebrow="How it works"
@@ -49,7 +49,7 @@ export default function MobileProcess() {
 
       <section className="bg-white py-14">
         <SheetHeading kicker="Where we work" title="Anywhere in the GTA" />
-        <ul className="m-chips mt-5 flex flex-wrap gap-2 px-5">
+        <ul className="m-chips sheet-x mt-5 flex flex-wrap gap-2">
           {[...company.serviceArea, "+ the rest of the GTA"].map((c) => (
             <li key={c} className="rounded-full bg-linen px-4 py-2 text-[0.95rem] ring-1 ring-charcoal/10">
               {c}

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { services } from "@/data/services";
-import { SERVICE_PHOTO } from "@/components/sections/Services";
+import { SERVICE_PHOTO, services } from "@/data/services";
 import { ChapterHero, FlipCard, Hotspots, NextChapter, Rail, SheetHeading } from "./kit";
 
 const KITCHEN_SPOTS = [
@@ -14,9 +13,9 @@ const KITCHEN_SPOTS = [
 
 const EXTRAS = ["Wall units", "Bar cabinets", "Office cabinets", "Store cabinets", "Pantries", "Laundry rooms", "Media walls", "Garage storage"];
 
-export default function MobileServices() {
+export default function ServicesSheet() {
   return (
-    <div className="lg:hidden">
+    <div>
       <ChapterHero
         href="/services"
         eyebrow="What we build"
@@ -84,7 +83,7 @@ export default function MobileServices() {
 
       <section className="bp-grid py-14 text-white">
         <SheetHeading dark kicker="Also from our shop" title="If it needs cabinets, we build it" />
-        <ul className="m-chips mt-6 flex flex-wrap gap-2 px-5">
+        <ul className="m-chips sheet-x mt-6 flex flex-wrap gap-2">
           {EXTRAS.map((e) => (
             <li key={e} className="rounded-full border border-blueprint-line/40 bg-blueprint-900/60 px-4 py-2 text-[0.95rem]">
               {e}

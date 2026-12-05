@@ -61,3 +61,11 @@ export const processSteps = [
     text: "Our team installs, levels and adjusts everything, then leaves your home clean.",
   },
 ];
+
+/** One photo per service, chosen so the home page never shows the same photo twice. */
+export const SERVICE_PHOTO: Record<string, string> = {
+  kitchens: "/images/kitchens/gray-granite-kitchen-2.jpg",
+  vanities: "/images/vanities/navy-double-vanity.jpg",
+  closets: "/images/closets/raised-panel-wardrobe.jpg",
+  organizers: "/images/organizers/basement-wall-unit.jpg",
+};

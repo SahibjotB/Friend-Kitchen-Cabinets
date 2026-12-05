@@ -3,11 +3,11 @@
  * Social links: leave as null until the accounts exist; icons hide automatically.
  */
 export const company = {
-  name: "Friends Kitchen Cabinets",
-  shortName: "Friends Cabinets",
+  name: "Friend Kitchen Cabinets",
+  shortName: "Friend Cabinets",
   tagline: "Your Dream Home Awaits",
   subTagline: "Add fashion and function to your home!",
-  url: "https://www.friendskitchencabinets.com",
+  url: "https://www.friendkitchencabinets.com",
   phone: "289-505-2828",
   phoneHref: "tel:+12895052828",
   email: "friendcabinets@gmail.com",
@@ -43,5 +43,5 @@ export const fullAddress = `${company.address.street}, ${company.address.city}, 
 export const designIdeasMailto = `mailto:${company.email}?subject=${encodeURIComponent(
   "Free design ideas - photos of my room",
 )}&body=${encodeURIComponent(
-  "Hi Friends Kitchen Cabinets,\n\nI've attached photos of my room. Please send me some design ideas.\n\nRoom (kitchen, washroom, closet, other):\nStyles I like:\nCity:\nPhone (optional):\n\nThanks!",
+  "Hi Friend Kitchen Cabinets,\n\nI've attached photos of my room. Please send me some design ideas.\n\nRoom (kitchen, washroom, closet, other):\nStyles I like:\nCity:\nPhone (optional):\n\nThanks!",
 )}`;

@@ -60,7 +60,7 @@ export default function StylePicker() {
   };
 
   return (
-    <div className="px-4">
+    <div className="sheet-x max-w-xl">
       <div className="flex gap-1.5" aria-hidden="true">
         {ROUNDS.map((_, i) => (
           <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i < picks.length ? "bg-brass" : "bg-white/20"}`} />

@@ -24,3 +24,9 @@ export const faqs = [
     a: "Kitchens, washrooms, closets, laundry rooms, mudrooms, home offices and living room walls. If it needs cabinets, send it.",
   },
 ];
+
+export const ideaSteps = [
+  { title: "Send a photo", text: "Snap your kitchen, washroom or closet as it is today. Upload it here or email it to us." },
+  { title: "Get design ideas", text: "We email you back a few different looks for your room, so you can picture the options." },
+  { title: "Pick your favourite", text: "Like one? We measure, refine it with you in 3D and give you a free quote." },
+];

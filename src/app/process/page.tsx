@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Process from "@/components/sections/Process";
-import Quote from "@/components/sections/Quote";
-import MobileProcess from "@/components/mobile/MobileProcess";
+import ProcessSheet from "@/components/sheets/ProcessSheet";
 
 export const metadata: Metadata = {
   title: "How It Works",
@@ -10,14 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProcessPage() {
-  return (
-    <>
-      <MobileProcess />
-      <div className="hidden lg:block">
-        <h1 className="sr-only">How it works</h1>
-        <Process />
-        <Quote />
-      </div>
-    </>
-  );
+  return <ProcessSheet />;
 }

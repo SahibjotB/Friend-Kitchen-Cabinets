@@ -1,4 +1,4 @@
-# Friends Kitchen Cabinets website
+# Friend Kitchen Cabinets website
 
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · React Three Fiber.
 
@@ -26,12 +26,12 @@ Business details (phone, email, address, service area, social links, hours) live
 ## Quote form email
 Set these in Vercel → Project → Settings → Environment Variables (see `.env.example`):
 - `RESEND_API_KEY` from resend.com
-- `QUOTE_FROM_EMAIL` an address on a domain verified in Resend (e.g. quotes@friendskitchencabinets.com)
+- `QUOTE_FROM_EMAIL` an address on a domain verified in Resend (e.g. quotes@friendkitchencabinets.com)
 - `QUOTE_TO_EMAIL` defaults to friendcabinets@gmail.com
 
 Without them the form still works for visitors, but requests are only written to the server log.
 
 ## Deploy
 Import this repo at vercel.com/new, then add the domains in Project → Settings → Domains:
-www.friendskitchencabinets.com as primary, and friendskitchencabinets.com, friendskitchencabinets.ca,
-friendkitchencabinets.ca, friendkitchencabinets.com set to redirect to it.
+www.friendkitchencabinets.com as primary, and friendkitchencabinets.com, friendkitchencabinets.ca,
+friendskitchencabinets.com, friendskitchencabinets.ca set to redirect to it.

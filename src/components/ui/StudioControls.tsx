@@ -99,7 +99,7 @@ export default function StudioControls({
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" /></svg>
           <span className="hidden min-[400px]:inline">Surprise me</span>
         </button>
-        <Link href="#quote" onClick={quoteThis} className={buttonClass("primary", "w-full whitespace-nowrap px-4 sm:w-auto")}>
+        <Link href="/contact#get-quote" onClick={quoteThis} className={buttonClass("primary", "w-full whitespace-nowrap px-4 sm:w-auto")}>
           Quote this design
         </Link>
       </div>

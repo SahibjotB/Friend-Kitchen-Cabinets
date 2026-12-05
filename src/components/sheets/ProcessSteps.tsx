@@ -26,7 +26,7 @@ export default function ProcessSteps() {
   };
   return (
     <>
-      <ol className="m-stack space-y-4 px-4">
+      <ol className="m-stack sheet-x max-w-2xl space-y-4">
         {processSteps.map((s, i) => {
           const on = done.includes(i);
           return (
@@ -58,7 +58,7 @@ export default function ProcessSteps() {
           );
         })}
       </ol>
-      <div className="mt-6 px-4" aria-live="polite">
+      <div className="sheet-x mt-6 max-w-2xl" aria-live="polite">
         <div className="flex items-center gap-3">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-charcoal/10">
             <div className="h-full rounded-full bg-brass transition-[width] duration-500" style={{ width: `${(done.length / processSteps.length) * 100}%` }} />

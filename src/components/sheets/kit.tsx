@@ -11,6 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { chapters } from "@/data/chapters";
+import { company, fullAddress } from "@/data/company";
 
 export const buzz = (ms = 8) => {
   try {
@@ -40,18 +41,18 @@ export function ChapterHero({
 }) {
   const n = chapters.findIndex((c) => c.href === href) + 1;
   return (
-    <section className="relative h-[calc(100svh-4rem)] min-h-[32rem] overflow-hidden bg-blueprint-900 text-white">
+    <section className="relative h-[calc(100svh-4rem)] min-h-[32rem] overflow-hidden bg-blueprint-900 text-white md:h-[calc(100svh-4.5rem)]">
       <div className="m-hero-img absolute inset-0">
         <Image src={img} alt={alt} fill preload sizes="100vw" className="object-cover" />
       </div>
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-blueprint-900 via-blueprint-900/60 to-blueprint-900/15" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-blueprint-line/35" />
-      <p className="hero-in bp-mono absolute left-6 top-6 text-[0.62rem] uppercase text-blueprint-line">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-blueprint-line/35 lg:inset-6" />
+      <p className="hero-in bp-mono absolute left-6 top-6 text-[0.62rem] uppercase text-blueprint-line lg:left-12 lg:top-12 lg:text-xs">
         Sheet {pad(n)} / {pad(chapters.length)} · {eyebrow}
       </p>
-      <div className="absolute inset-x-0 bottom-0 px-6 pb-28">
-        <h1 className="hero-in text-[2.5rem] font-semibold leading-[1.02] text-white [--d:0.08s]">{title}</h1>
-        <p className="hero-in mt-3 max-w-sm text-[1.05rem] text-white/80 [--d:0.16s]">{intro}</p>
+      <div className="absolute inset-x-0 bottom-0 px-6 pb-28 lg:mx-auto lg:max-w-7xl lg:px-12 lg:pb-20">
+        <h1 className="hero-in max-w-4xl text-[2.5rem] font-semibold leading-[1.02] text-white [--d:0.08s] lg:text-[5rem]">{title}</h1>
+        <p className="hero-in mt-3 max-w-sm text-[1.05rem] text-white/80 [--d:0.16s] lg:mt-5 lg:max-w-xl lg:text-xl">{intro}</p>
         {children && <div className="hero-in mt-5 [--d:0.24s]">{children}</div>}
         <div aria-hidden="true" className="hero-in mt-7 flex items-center gap-3 [--d:0.32s]">
           <span className="m-scroll-cue relative block h-9 w-5 rounded-full border border-white/50" />
@@ -65,11 +66,11 @@ export function ChapterHero({
 /** Small heading used between the touch sections. */
 export function SheetHeading({ kicker, title, hint, dark = false }: { kicker: string; title: string; hint?: string; dark?: boolean }) {
   return (
-    <div className="reveal px-5">
-      <p className={`bp-mono text-[0.62rem] uppercase ${dark ? "text-blueprint-line" : "text-walnut"}`}>{kicker}</p>
-      <h2 className={`mt-1.5 text-[1.9rem] font-semibold leading-tight ${dark ? "text-white" : ""}`}>{title}</h2>
+    <div className="reveal sheet-x lg:text-center">
+      <p className={`bp-mono text-[0.62rem] uppercase lg:text-xs ${dark ? "text-blueprint-line" : "text-walnut"}`}>{kicker}</p>
+      <h2 className={`mt-1.5 text-[1.9rem] font-semibold leading-tight lg:text-[3rem] ${dark ? "text-white" : ""}`}>{title}</h2>
       {hint && (
-        <p className={`mt-2 flex items-center gap-2 text-[0.92rem] ${dark ? "text-white/65" : "text-graphite"}`}>
+        <p className={`mt-2 flex items-center gap-2 text-[0.92rem] lg:justify-center lg:text-base ${dark ? "text-white/65" : "text-graphite"}`}>
           <span aria-hidden="true" className="m-hint-hand inline-block">👆</span>
           {hint}
         </p>
@@ -116,9 +117,9 @@ export function Rail({ label, children, dark = false, wide = false }: { label: s
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
-      <ul ref={list} className={`no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain py-3 ${wide ? "px-[6vw]" : "px-[10vw]"}`}>
+      <ul ref={list} className={`no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain py-3 lg:gap-6 lg:px-[calc(50%-13rem)] ${wide ? "px-[6vw]" : "px-[10vw]"}`}>
         {items.map((c, k) => (
-          <li key={k} data-idx={k} aria-label={`${k + 1} of ${count}`} className={`m-slide shrink-0 snap-center ${wide ? "w-[88vw]" : "w-[80vw]"}`}>
+          <li key={k} data-idx={k} aria-label={`${k + 1} of ${count}`} className={`m-slide shrink-0 snap-center lg:w-[26rem] ${wide ? "w-[88vw]" : "w-[80vw]"}`}>
             {c}
           </li>
         ))}
@@ -141,7 +142,22 @@ export function Rail({ label, children, dark = false, wide = false }: { label: s
             </button>
           ))}
         </div>
-        <span className="w-12" />
+        <span className="w-12">
+          <span className="hidden gap-1.5 lg:flex">
+            {[-1, 1].map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-label={d < 0 ? "Previous" : "Next"}
+                disabled={d < 0 ? at === 0 : at === count - 1}
+                onClick={() => go(at + d)}
+                className={`grid size-10 shrink-0 place-items-center rounded-full ring-1 transition-[transform,opacity] hover:scale-110 disabled:opacity-30 ${dark ? "text-white ring-white/30" : "text-charcoal ring-charcoal/20"}`}
+              >
+                <span aria-hidden="true">{d < 0 ? "←" : "→"}</span>
+              </button>
+            ))}
+          </span>
+        </span>
       </div>
     </div>
   );
@@ -216,7 +232,7 @@ export function Hotspots({ src, alt, spots, aspect = "aspect-[3/4]", sizes = "92
   };
   const cur = open === null ? null : spots[open];
   return (
-    <div className="px-4">
+    <div className="sheet-x max-w-xl">
       <div className={`relative ${aspect} overflow-hidden rounded-2xl bg-blueprint-900 shadow-[0_30px_60px_-25px_rgb(8_26_46/0.6)]`}>
         <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
         {spots.map((s, k) => (
@@ -293,7 +309,7 @@ export function Lightbox({ photos }: { photos: { src: string; alt: string }[] })
 
   return (
     <>
-      <ul className="reveal-group grid grid-cols-2 gap-2 px-4">
+      <ul className="reveal-group sheet-x grid grid-flow-dense grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
         {photos.map((p, k) => (
           <li key={p.src} className={k % 5 === 0 ? "col-span-2" : ""}>
             <button
@@ -353,23 +369,23 @@ export function NextChapter({ from }: { from: string }) {
   const next = chapters[(i + 1) % chapters.length];
   const n = (i + 1) % chapters.length;
   return (
-    <section aria-label="Next page" className="bg-blueprint-900 px-4 pb-28 pt-12 text-white">
+    <section aria-label="Next page" className="bg-blueprint-900 pb-28 pt-12 text-white lg:pb-16 lg:pt-20">
       <p className="bp-mono text-center text-[0.62rem] uppercase text-blueprint-line">End of sheet {pad(i + 1)} · Up next</p>
       <Link
         href={next.href}
         onClick={() => buzz(12)}
-        className="m-next group relative mt-4 block aspect-[4/5] overflow-hidden rounded-[1.75rem] ring-1 ring-blueprint-line/30 transition-transform duration-300 active:scale-[0.97]"
+        className="m-next group relative mx-4 mt-4 block aspect-[4/5] overflow-hidden rounded-[1.75rem] sm:mx-auto sm:max-w-6xl sm:aspect-[21/9] lg:mt-6 ring-1 ring-blueprint-line/30 transition-transform duration-300 active:scale-[0.97]"
       >
         <div className="m-next-img absolute inset-0">
           <Image src={next.img} alt="" fill sizes="92vw" className="object-cover" />
         </div>
         <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-blueprint-900 via-blueprint-900/40 to-transparent" />
         <span aria-hidden="true" className="pointer-events-none absolute inset-3 rounded-[1.25rem] border border-blueprint-line/40" />
-        <span className="absolute inset-x-0 bottom-0 p-6">
+        <span className="absolute inset-x-0 bottom-0 p-6 lg:p-12">
           <span className="bp-mono block text-[0.62rem] uppercase text-brass">
             Sheet {pad(n + 1)} / {pad(chapters.length)}
           </span>
-          <span className="mt-1 block font-display text-[2.2rem] font-semibold leading-none">{next.label}</span>
+          <span className="mt-1 block font-display text-[2.2rem] font-semibold leading-none lg:text-[4rem]">{next.label}</span>
           <span className="mt-2 block text-white/75">{next.sub}</span>
           <span className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brass px-5 font-semibold text-blueprint-900">
             Open sheet
@@ -384,6 +400,9 @@ export function NextChapter({ from }: { from: string }) {
       >
         Or pick any sheet from the menu
       </button>
+      <p className="bp-mono mt-8 px-4 text-center text-[0.6rem] uppercase leading-relaxed text-blueprint-line/70">
+        {company.name} · {fullAddress} · <a href={company.phoneHref} className="text-blueprint-line">{company.phone}</a>
+      </p>
     </section>
   );
 }

@@ -1,12 +1,12 @@
-import { ideaSteps } from "@/components/sections/DesignIdeas";
+import { ideaSteps } from "@/data/ideas";
 import QuoteForm from "@/components/sections/QuoteForm";
 import { company, designIdeasMailto } from "@/data/company";
 import { ChapterHero, NextChapter, SheetHeading } from "./kit";
 import StylePicker from "./StylePicker";
 
-export default function MobileIdeas({ faqs, tips }: { faqs: { q: string; a: string }[]; tips: string[] }) {
+export default function IdeasSheet({ faqs, tips }: { faqs: { q: string; a: string }[]; tips: string[] }) {
   return (
-    <div className="lg:hidden">
+    <div>
       <ChapterHero
         href="/design-ideas"
         eyebrow="Free design ideas"
@@ -29,7 +29,7 @@ export default function MobileIdeas({ faqs, tips }: { faqs: { q: string; a: stri
 
       <section className="bg-linen py-14">
         <SheetHeading kicker="How it works" title="Three steps, no cost" />
-        <ol className="m-stack mt-6 space-y-4 px-4">
+        <ol className="m-stack sheet-x mt-6 space-y-4 lg:grid lg:max-w-6xl lg:grid-cols-3 lg:gap-5 lg:space-y-0 lg:[&>li]:static">
           {ideaSteps.map((s, i) => (
             <li key={s.title} style={{ "--i": i } as React.CSSProperties} className="rounded-2xl bg-white p-6 shadow-[0_18px_40px_-22px_rgb(8_26_46/0.45)] ring-1 ring-charcoal/5">
               <span aria-hidden="true" className="font-display text-5xl font-semibold text-oak-light">{String(i + 1).padStart(2, "0")}</span>
@@ -45,7 +45,7 @@ export default function MobileIdeas({ faqs, tips }: { faqs: { q: string; a: stri
 
       <section id="send-photos" className="scroll-mt-20 bg-white py-14">
         <SheetHeading kicker="Upload" title="Send your photos" />
-        <ul className="mt-4 space-y-1.5 px-5 text-[0.95rem] text-graphite">
+        <ul className="sheet-x mt-4 max-w-2xl space-y-1.5 text-[0.95rem] text-graphite">
           {tips.slice(0, 3).map((t) => (
             <li key={t} className="flex gap-2">
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-oak" />
@@ -53,7 +53,7 @@ export default function MobileIdeas({ faqs, tips }: { faqs: { q: string; a: stri
             </li>
           ))}
         </ul>
-        <div className="mt-6 px-4">
+        <div className="sheet-x mt-6 max-w-2xl">
           <QuoteForm variant="ideas" />
           <a href={designIdeasMailto} className="mt-4 block text-center font-semibold text-walnut underline-offset-4">
             Or email them to {company.email}
@@ -63,7 +63,7 @@ export default function MobileIdeas({ faqs, tips }: { faqs: { q: string; a: stri
 
       <section className="bg-linen py-14">
         <SheetHeading kicker="Questions" title="Good to know" />
-        <div className="mt-5 space-y-2.5 px-4">
+        <div className="sheet-x mt-5 max-w-3xl space-y-2.5">
           {faqs.map((f) => (
             <details key={f.q} className="group rounded-2xl bg-white p-5 shadow-soft">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[1.05rem] font-semibold">

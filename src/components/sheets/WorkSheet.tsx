@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { projects, projectAlt } from "@/data/projects";
 import { categories, type Category } from "@/data/services";
 import CompareSlider from "@/components/ui/CompareSlider";
@@ -11,13 +11,19 @@ import { ChapterHero, Lightbox, NextChapter, Rail, SheetHeading, buzz } from "./
 const photos = projects.flatMap((p) => [p.cover, ...(p.gallery ?? [])].map((src) => ({ src, alt: projectAlt(p) })));
 const unique = photos.filter((p, i) => photos.findIndex((q) => q.src === p.src) === i);
 
-export default function MobileWork() {
+export default function WorkSheet() {
   const [cat, setCat] = useState<Category | "all">("all");
+  // "See real examples" on the services sheet links here with ?category=
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("category");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (c && categories.some((x) => x.id === c)) setCat(c as Category);
+  }, []);
   const list = cat === "all" ? projects : projects.filter((p) => p.category === cat);
   const wardrobe = projects.find((p) => p.compare);
 
   return (
-    <div className="lg:hidden">
+    <div>
       <ChapterHero
         href="/portfolio"
         eyebrow="Our work"
@@ -29,7 +35,7 @@ export default function MobileWork() {
 
       <section className="bg-linen py-14">
         <SheetHeading kicker={`${projects.length} projects`} title="Swipe through the jobs" hint="Tap a room to filter, swipe to browse" />
-        <div role="radiogroup" aria-label="Filter by room" className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5">
+        <div role="radiogroup" aria-label="Filter by room" className="no-scrollbar sheet-x mt-5 flex gap-2 overflow-x-auto lg:justify-center">
           {[{ id: "all" as const, label: "All" }, ...categories].map((c) => {
             const on = c.id === cat;
             return (
@@ -74,7 +80,7 @@ export default function MobileWork() {
       {wardrobe?.compare && (
         <section className="bg-white py-14">
           <SheetHeading kicker="Try it" title="Open the wardrobe doors" hint="Drag the handle across the photo" />
-          <div className="mx-auto mt-6 max-w-md px-4">
+          <div className="sheet-x mt-6 max-w-md lg:max-w-2xl">
             <CompareSlider
               before={wardrobe.compare.a}
               after={wardrobe.compare.b}

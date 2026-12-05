@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import { getProject, projectAlt, projects } from "@/data/projects";
 import { categories } from "@/data/services";
 import CompareSlider from "@/components/ui/CompareSlider";
-import Button from "@/components/ui/Button";
-import ProjectCard from "@/components/ui/ProjectCard";
+import { ChapterHero, Lightbox, NextChapter, Rail, SheetHeading } from "@/components/sheets/kit";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -30,61 +29,57 @@ export default async function ProjectPage(props: PageProps<"/portfolio/[slug]">)
   const p = getProject(slug);
   if (!p) notFound();
   const label = categories.find((c) => c.id === p.category)?.label;
-  const images = [p.cover, ...(p.gallery ?? [])];
-  const related = projects.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+  const photos = [p.cover, ...(p.gallery ?? [])].map((src, i) => ({ src, alt: `${projectAlt(p)}, photo ${i + 1}` }));
+  const related = projects.filter((x) => x.category === p.category && x.slug !== p.slug);
+  const others = related.length ? related : projects.filter((x) => x.slug !== p.slug).slice(0, 4);
 
   return (
-    <article className="py-10 sm:py-16">
-      <div className="container-x">
-        <nav aria-label="Breadcrumb" className="text-sm text-graphite">
-          <Link href="/portfolio" className="underline-offset-4 hover:underline">Our Work</Link>
-          <span aria-hidden="true"> / </span>
-          <Link href={`/portfolio?category=${p.category}`} className="underline-offset-4 hover:underline">{label}</Link>
-        </nav>
-        <h1 className="mt-3 text-[2.2rem] font-semibold sm:text-5xl">{p.title}</h1>
-        {p.concept ? (
-          <p className="mt-3 inline-block rounded-full bg-charcoal px-3 py-1 text-sm font-semibold text-white">3D design concept</p>
-        ) : (
-          p.city && <p className="mt-1 text-lg text-graphite">{p.city}, Ontario</p>
-        )}
-        <p className="mt-4 max-w-2xl text-lg">{p.summary}</p>
+    <article>
+      <ChapterHero href="/portfolio" eyebrow={`Our work · ${label}`} title={p.title} intro={p.summary} img={p.cover} alt={projectAlt(p)}>
+        <Link href="/portfolio" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-white ring-1 ring-white/40 hover:ring-white">
+          <span aria-hidden="true">←</span> All projects
+        </Link>
+      </ChapterHero>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {images.map((src, i) => (
-            <div key={src} className={`relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] ${i === 0 && images.length % 2 === 1 ? "sm:col-span-2 sm:aspect-[16/9]" : ""}`}>
-              <div className="parallax absolute inset-0">
-                <Image src={src} alt={`${projectAlt(p)}, image ${i + 1}`} fill preload={i === 0} sizes="(min-width:640px) 90vw, 100vw" className="object-cover" />
-              </div>
-            </div>
-          ))}
+      <section className="bg-linen py-14 lg:py-20">
+        <SheetHeading kicker={`${photos.length} photo${photos.length > 1 ? "s" : ""}`} title="Take a closer look" hint="Tap a photo to go full screen" />
+        <div className="mt-6">
+          <Lightbox photos={photos} />
         </div>
+      </section>
 
-        {p.compare && (
-          <section className="mt-12" aria-labelledby="ba">
-            <h2 id="ba" className="text-3xl font-semibold">{p.compare.aLabel} / {p.compare.bLabel}</h2>
-            <div className="mt-5 max-w-4xl">
-              <CompareSlider before={p.compare.a} after={p.compare.b} beforeLabel={p.compare.aLabel} afterLabel={p.compare.bLabel} label={p.title} />
-            </div>
-          </section>
-        )}
-
-        <div className="mt-12 rounded-[var(--radius-card)] bg-charcoal p-6 text-linen sm:flex sm:items-center sm:justify-between sm:p-8">
-          <div>
-            <h2 className="text-2xl font-semibold text-linen">Want something like this?</h2>
-            <p className="mt-1 text-sage">We&apos;ll design it in 3D for your space, free.</p>
+      {p.compare && (
+        <section className="bg-white py-14 lg:py-20">
+          <SheetHeading kicker="Try it" title={`${p.compare.aLabel} / ${p.compare.bLabel}`} hint="Drag the handle across the photo" />
+          <div className="sheet-x mt-6 max-w-md lg:max-w-2xl">
+            <CompareSlider before={p.compare.a} after={p.compare.b} beforeLabel={p.compare.aLabel} afterLabel={p.compare.bLabel} label={p.title} />
           </div>
-          <Button href="/#quote" className="mt-5 w-full sm:mt-0 sm:w-auto">Get a Free Quote</Button>
-        </div>
+        </section>
+      )}
 
-        {related.length > 0 && (
-          <section className="mt-14" aria-labelledby="more">
-            <h2 id="more" className="text-3xl font-semibold">More {label?.toLowerCase()}</h2>
-            <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((r) => <li key={r.slug}><ProjectCard project={r} /></li>)}
-            </ul>
-          </section>
-        )}
-      </div>
+      <section className="bp-grid py-14 text-white lg:py-20">
+        <SheetHeading dark kicker={related.length ? `More ${label?.toLowerCase()}` : "More of our work"} title="Keep browsing" hint="Swipe for more" />
+        <div className="mt-6">
+          <Rail label="More projects" dark>
+            {others.map((r) => (
+              <Link key={r.slug} href={`/portfolio/${r.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-blueprint-line/30">
+                <Image src={r.cover} alt={projectAlt(r)} fill sizes="(min-width:1024px) 26rem, 80vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-blueprint-900/90 via-transparent to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-5 font-display text-[1.4rem] font-semibold leading-tight">{r.title}</span>
+              </Link>
+            ))}
+          </Rail>
+        </div>
+        <div className="sheet-x mt-10 max-w-2xl text-center">
+          <p className="font-display text-[1.6rem] font-semibold">Want something like this?</p>
+          <p className="mt-1 text-white/70">We&apos;ll design it in 3D for your space, free.</p>
+          <Link href="/contact#get-quote" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-brass px-6 font-semibold text-blueprint-900 active:scale-[0.97]">
+            Get a free quote
+          </Link>
+        </div>
+      </section>
+
+      <NextChapter from="/portfolio" />
     </article>
   );
 }
