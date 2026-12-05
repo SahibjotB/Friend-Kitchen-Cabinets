@@ -340,7 +340,7 @@ function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
     shell.wallMat.opacity = Math.min(1, shellSolid) * 0.95;
     shell.floorMat.opacity = Math.min(1, shellSolid);
     shell.g.visible = shellSolid > 0.01;
-    const outline = (0.35 + 0.65 * smooth(range(P, 0.0, 0.05))) * bp;
+    const outline = smooth(range(P, 0.0, 0.05)) * bp;
     (shell.outline.material as THREE.LineBasicMaterial).opacity = outline;
     (shell.dim.material as THREE.LineBasicMaterial).opacity = outline * (1 - smooth(range(P, 0.2, 0.3)) + smooth(range(P, 0.46, 0.55)));
     (shell.isl.material as THREE.LineDashedMaterial).opacity = bp * smooth(range(P, 0.46, 0.56));
@@ -408,7 +408,7 @@ function Story({ progress, portrait, config, yaw, onReady, room }: StoryProps) {
     items.forEach((it, i) => {
       if (!scanning || sweepX > it.x) applyItem(lib, it, c, now, scanning);
       const xNorm = (it.base[0] + 2.6) / 5.2;
-      const draw = range(sc, xNorm - 0.12, xNorm + 0.05);
+      const draw = range(sc * 1.2, Math.max(0, xNorm), Math.max(0, xNorm) + 0.2);
       it.lmat.dashSize = draw;
       const start = PHASES.build[0] + it.order * (PHASES.build[1] - PHASES.build[0] - 0.05);
       const t = range(P, start, start + 0.05);

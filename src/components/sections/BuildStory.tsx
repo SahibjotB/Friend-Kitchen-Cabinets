@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { detectTier, type Tier } from "@/lib/device";
 import { buttonClass } from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
@@ -69,6 +69,77 @@ export default function BuildStory() {
   const [flash, setFlash] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const yaw = useRef(0);
+  // Opening gate: pick a room first, then the logo and options fly into the top bar and scrolling unlocks.
+  const [phase, setPhase] = useState<"gate" | "fly" | "open">("gate");
+  const [placed, setPlaced] = useState(false);
+  const [nudge, setNudge] = useState(0);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const logoSlot = useRef<HTMLDivElement>(null);
+  const switchRow = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Arriving mid-page (reload, back button, #link) skips the gate.
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the scroll position once on arrival
+    if (window.scrollY > 40 || window.location.hash) setPhase("open");
+  }, []);
+
+  // Lock scrolling while the gate is up; a scroll attempt nudges the options.
+  useEffect(() => {
+    if (phase === "open") return;
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
+    const poke = () => setNudge((n) => n + 1);
+    window.addEventListener("wheel", poke, { passive: true });
+    window.addEventListener("touchmove", poke, { passive: true });
+    return () => {
+      html.style.overflow = "";
+      window.removeEventListener("wheel", poke);
+      window.removeEventListener("touchmove", poke);
+    };
+  }, [phase]);
+
+  // While gated, the top-bar logo sits large in the middle of the sheet (over the slot), then flies home.
+  useLayoutEffect(() => {
+    if (phase !== "gate") return;
+    const place = () => {
+      const el = logoRef.current;
+      const slot = logoSlot.current;
+      if (!el || !slot) return;
+      el.style.transition = "none";
+      el.style.transform = "none";
+      const a = el.getBoundingClientRect();
+      const b = slot.getBoundingClientRect();
+      const k = b.height / a.height;
+      el.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${k})`;
+      void el.offsetWidth;
+      el.style.transition = "";
+      setPlaced(true);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [phase]);
+
+  const choose = (r: RoomId) => {
+    if (phase !== "gate") return;
+    setRoom(r);
+    setConfig(ROOMS[r].defaults);
+    // each option card flies into its pill in the room switch, fading as it lands
+    const pills = switchRow.current?.querySelectorAll<HTMLElement>("[data-room]");
+    cards.current.forEach((card, i) => {
+      const pill = pills?.[i];
+      if (!card || !pill) return;
+      const a = card.getBoundingClientRect();
+      const b = pill.getBoundingClientRect();
+      card.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.width / a.width}, ${b.height / a.height})`;
+      card.style.opacity = "0";
+    });
+    if (logoRef.current) logoRef.current.style.transform = "none";
+    window.scrollTo(0, 0);
+    setPhase("fly");
+    window.setTimeout(() => setPhase("open"), 950);
+  };
 
   // Track scroll progress through the section (0 at the top, 1 when it ends).
   useEffect(() => {
@@ -192,6 +263,8 @@ export default function BuildStory() {
   };
 
   if (tier === "none") return <StaticStory />;
+  const gated = phase === "gate";
+  const opened = phase === "open";
 
   const chapters = chaptersFor(room);
   const ch = chapters[chapter];
@@ -210,28 +283,36 @@ export default function BuildStory() {
         {/* drawing-sheet frame */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-blueprint-line/30 sm:inset-6" />
         {/* top bar: brand + skip (the site navbar appears once the story ends) */}
-        <div inert={last || studio} className={`absolute inset-x-3 top-3 flex items-center justify-between gap-3 px-3 pt-3 transition-opacity duration-500 sm:inset-x-6 sm:top-6 sm:px-5 ${last || studio ? "opacity-0" : ""}`}>
-          <Link href="/" aria-label={`${company.name} home`}>
+        <div inert={last || studio} className={`absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-3 px-3 pt-3 transition-opacity duration-500 sm:inset-x-6 sm:top-6 sm:px-5 ${last || studio ? "opacity-0" : ""}`}>
+          <Link
+            ref={logoRef}
+            href="/"
+            aria-label={`${company.name} home`}
+            className={`logo-fly origin-center ${placed || !gated ? "" : "opacity-0"}`}
+          >
             <Logo light />
           </Link>
           <button
             type="button"
             onClick={toStudio}
-            className="bp-mono inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-blueprint-line/50 bg-blueprint-900/50 px-4 text-[0.7rem] uppercase text-white backdrop-blur transition-colors hover:border-brass hover:text-brass"
+            tabIndex={opened ? 0 : -1}
+            className={`transition-[opacity,color,border-color] duration-500 ${gated ? "pointer-events-none opacity-0" : phase === "fly" ? "delay-500" : ""} bp-mono inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-blueprint-line/50 bg-blueprint-900/50 px-4 text-[0.7rem] uppercase text-white backdrop-blur hover:border-brass hover:text-brass`}
           >
             Skip to builder
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
           </button>
         </div>
-        <div inert={studio} className={`pointer-events-none absolute inset-x-3 top-[5rem] flex items-center justify-between gap-3 px-3 transition-opacity duration-500 sm:inset-x-6 sm:top-[6.25rem] sm:px-5 ${studio ? "opacity-0" : ""}`}>
-          <RoomSwitch room={room} onPick={switchRoom} />
+        <div inert={studio || gated} className={`pointer-events-none absolute inset-x-3 top-[5rem] flex items-center justify-between gap-3 px-3 transition-opacity sm:inset-x-6 sm:top-[6.25rem] sm:px-5 ${studio || gated ? "opacity-0 duration-300" : "delay-[450ms] duration-500"}`}>
+          <div ref={switchRow}>
+            <RoomSwitch room={room} onPick={switchRoom} />
+          </div>
           <span aria-hidden="true" className="bp-mono shrink-0 text-[0.62rem] uppercase text-blueprint-line sm:text-xs">
             Phase {String(chapter + 1).padStart(2, "0")}/{String(chapters.length).padStart(2, "0")}
           </span>
         </div>
 
         {/* phase rail (desktop) */}
-        <ol aria-hidden="true" className={`pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 space-y-4 transition-opacity duration-500 lg:block ${studio ? "opacity-0" : ""}`}>
+        <ol aria-hidden="true" className={`pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 space-y-4 transition-opacity duration-500 lg:block ${studio || !opened ? "opacity-0" : ""}`}>
           {chapters.map((c, i) => (
             <li key={c.tag} className={`bp-mono flex items-center justify-end gap-3 text-xs uppercase transition-colors duration-500 ${i === chapter ? "text-white" : i < chapter ? "text-blueprint-line" : "text-blueprint-line/40"}`}>
               {c.tag}
@@ -241,23 +322,18 @@ export default function BuildStory() {
         </ol>
 
         {/* caption */}
-        <div inert={studio} className={`transition-opacity duration-500 ${studio ? "pointer-events-none opacity-0" : ""} absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-10 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24`}>
-          {chapter === 0 ? (
-            <div className="story-caption max-w-xl">
-              <p className="bp-mono text-xs uppercase text-brass">Custom cabinetry · Brampton &amp; the GTA</p>
-              <h1 className="mt-2 text-[2.6rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">{company.tagline}</h1>
-              <p className="mt-3 max-w-md text-[1.05rem] text-blueprint-line sm:text-lg">
-                Scroll to watch us tear out an old {roomDef.noun} and build a new one. Then design your own.
-              </p>
-            </div>
-          ) : (
-            <div key={chapter} className="story-caption max-w-md">
-              <h1 className="sr-only">{company.tagline}</h1>
+        <div inert={studio || !opened} className={`transition-opacity duration-700 ${studio || !opened ? "pointer-events-none opacity-0" : ""} absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-10 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24`}>
+          {(
+            <div key={`${room}-${chapter}`} className="story-caption max-w-md">
+              {!gated && <h1 className="sr-only">{company.tagline}</h1>}
               <p className="bp-mono text-xs uppercase text-brass">
                 {String(chapter + 1).padStart(2, "0")} — {ch.tag}
               </p>
               <h2 className="mt-2 text-[2rem] font-semibold leading-[1.05] text-white sm:text-5xl">{ch.title}</h2>
               <p className="mt-3 text-[1.05rem] text-blueprint-line sm:text-lg">{ch.text}</p>
+              {chapter === 0 && (
+                <p className="bp-mono mt-4 text-[0.7rem] uppercase text-white/70">Scroll to watch us tear out an old {roomDef.noun} and build a new one ↓</p>
+              )}
               {last && (
                 <div className="mt-6 grid grid-cols-[1.4fr_1fr] gap-3 sm:flex">
                   <button type="button" onClick={toStudio} className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>
@@ -313,10 +389,46 @@ export default function BuildStory() {
           </>
         )}
 
-        {chapter === 0 && (
+        {chapter === 0 && opened && (
           <p aria-hidden="true" className="bp-mono pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 animate-pulse text-xs uppercase text-blueprint-line">
             Scroll to build ↓
           </p>
+        )}
+
+        {/* Opening gate: logo + pick a room */}
+        {phase !== "open" && (
+          <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-5 pb-6 text-center transition-opacity duration-500 ${gated ? "" : "pointer-events-none"}`}>
+            <p className={`bp-mono text-[0.65rem] uppercase text-blueprint-line transition-opacity duration-300 sm:text-xs ${gated ? "gate-in" : "opacity-0"}`}>Sheet 00 · Project start</p>
+            <div ref={logoSlot} aria-hidden="true" className="mt-5 h-[3.4rem] w-60 sm:h-[5.2rem] sm:w-96" />
+            <div className={`transition-opacity duration-300 ${gated ? "" : "opacity-0"}`}>
+              <h1 className="gate-in mt-6 text-[2rem] font-semibold leading-[1.05] text-white [animation-delay:120ms] sm:mt-8 sm:text-5xl">{company.tagline}</h1>
+              <p className="gate-in mt-3 text-blueprint-line [animation-delay:200ms] sm:text-lg">What are we building together?</p>
+            </div>
+            <div role="group" aria-label="Pick a room to design" className="mt-7 grid w-full max-w-3xl grid-cols-3 gap-2.5 sm:mt-10 sm:gap-4">
+              {ROOM_IDS.map((r, i) => (
+                <div key={r} className="gate-in flex" style={{ animationDelay: `${280 + i * 90}ms` }}>
+                <button
+                  ref={(el) => {
+                    cards.current[i] = el;
+                  }}
+                  type="button"
+                  onClick={() => choose(r)}
+                  tabIndex={gated ? 0 : -1}
+                  className="gate-card group relative flex w-full flex-col items-center gap-2 border border-blueprint-line/40 bg-blueprint-900/40 px-2 pb-4 pt-5 text-white backdrop-blur-sm hover:border-brass hover:bg-blueprint-900/70 focus-visible:border-brass sm:gap-3 sm:px-4 sm:pb-6 sm:pt-7"
+                >
+                  <span aria-hidden="true" className="absolute left-1.5 top-1.5 size-2 border-l border-t border-brass/70" />
+                  <span aria-hidden="true" className="absolute bottom-1.5 right-1.5 size-2 border-b border-r border-brass/70" />
+                  <RoomIcon room={r} />
+                  <span className="text-base font-semibold sm:text-xl">{ROOMS[r].label}</span>
+                  <span className="bp-mono hidden text-[0.62rem] uppercase text-blueprint-line sm:block">{GATE_SUB[r]}</span>
+                </button>
+                </div>
+              ))}
+            </div>
+            <p key={nudge} className={`bp-mono mt-6 text-[0.65rem] uppercase text-blueprint-line/80 transition-opacity duration-300 sm:text-xs ${!gated ? "opacity-0" : nudge ? "gate-nudge text-brass" : "gate-in [animation-delay:600ms]"}`}>
+              Pick a room to start the build
+            </p>
+          </div>
         )}
       </div>
       {/* screen-reader version of the story */}
@@ -331,6 +443,36 @@ export default function BuildStory() {
   );
 }
 
+const GATE_SUB: Record<RoomId, string> = { kitchen: "Cabinets · island · counters", closet: "Walk-in · wardrobes", vanity: "Washroom · vanity" };
+
+/** Line drawings for the room picker. */
+function RoomIcon({ room }: { room: RoomId }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 64 48" className="h-10 w-14 text-blueprint-line transition-colors group-hover:text-brass sm:h-14 sm:w-20" aria-hidden="true">
+      {room === "kitchen" && (
+        <g {...common}>
+          <rect x="6" y="5" width="52" height="11" />
+          <path d="M19 5v11M32 5v11M45 5v11M15 12h2M28 12h2M41 12h2M54 12h2" />
+          <path d="M4 27h56M6 27v16h52V27M19 27v16M32 27v16M45 27v16M10 31h5M23 31h5M36 31h5M49 31h5" />
+        </g>
+      )}
+      {room === "closet" && (
+        <g {...common}>
+          <rect x="6" y="4" width="52" height="40" />
+          <path d="M32 4v40M10 12h18M19 12v3M14 22l5-7 5 7zM36 12h18M36 20h18M36 28h18M36 36h18M43 32h4M43 40h4" />
+        </g>
+      )}
+      {room === "vanity" && (
+        <g {...common}>
+          <rect x="18" y="3" width="28" height="16" rx="2" />
+          <path d="M8 26h48M10 26v12h44V26M32 26v12M27 32h2M35 32h2M26 26c0-3 2.5-4 6-4s6 1 6 4M32 22v-3" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /** Kitchen / Closet / Vanity: which room the story builds. */
 function RoomSwitch({ room, onPick, compact = false }: { room: RoomId; onPick: (r: RoomId) => void; compact?: boolean }) {
   return (
@@ -340,6 +482,7 @@ function RoomSwitch({ room, onPick, compact = false }: { room: RoomId; onPick: (
         return (
           <button
             key={r}
+            data-room={r}
             type="button"
             role="radio"
             aria-checked={on}
