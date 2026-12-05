@@ -1,11 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useStoryActive } from "@/lib/useStoryActive";
 import { company } from "@/data/company";
 
 /** Thumb-reachable call + quote bar, phones only. */
 export default function MobileCtaBar() {
+  const hidden = useStoryActive(usePathname() === "/");
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-charcoal/10 bg-linen/95 px-3 pt-2 backdrop-blur md:hidden"
+      inert={hidden}
+      className={`${hidden ? "translate-y-full" : ""} fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-charcoal/10 bg-linen/95 px-3 pt-2 backdrop-blur transition-transform duration-500 ease-out md:hidden`}
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
       <a

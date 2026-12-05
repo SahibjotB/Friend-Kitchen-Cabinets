@@ -10,8 +10,8 @@ import Ticker from "@/components/ui/Ticker";
 export default function Home() {
   return (
     <>
-      <Hero />
       <BuildStory />
+      <Hero />
       <Services />
       <Ticker words={["Shaker", "Slab", "Walnut", "Quartz", "Brass", "Sage", "Oak", "Calacatta"]} />
       <Portfolio />

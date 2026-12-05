@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useStoryActive } from "@/lib/useStoryActive";
 import Logo from "./Logo";
 import { buttonClass } from "./Button";
 import { company } from "@/data/company";
@@ -17,6 +19,8 @@ const nav = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const home = usePathname() === "/";
+  const hidden = useStoryActive(home) && !open;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -35,9 +39,10 @@ export default function Header() {
   return (
     <>
       {/* Scroll "measuring tape": a brass rule that runs the length of the page */}
-      <div aria-hidden="true" className="scroll-tape pointer-events-none fixed inset-x-0 top-16 z-40 h-[3px]" />
+      <div aria-hidden="true" className={`scroll-tape pointer-events-none fixed inset-x-0 top-16 z-40 h-[3px] transition-opacity duration-500 ${hidden ? "opacity-0" : ""}`} />
       <header
-        className={`sticky top-0 z-50 transition-colors ${
+        inert={hidden}
+        className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-[background-color,transform] duration-500 ease-out ${hidden ? "-translate-y-full" : ""} ${
           scrolled || open
             ? "bg-linen/95 shadow-[0_1px_0_rgb(34_38_42/0.08)] backdrop-blur"
             : "bg-linen"

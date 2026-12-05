@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { company } from "@/data/company";
 import { detectTier, type Tier } from "@/lib/device";
 import { buttonClass } from "@/components/ui/Button";
 import {
@@ -45,28 +44,14 @@ export default function Hero() {
   const stage = useRef<HTMLDivElement>(null);
   const yaw = useRef(0);
 
-  // Load the 3D studio right after the page settles (the heading paints first).
+  
   useEffect(() => {
-    if (tier === "none") return;
-    const start = () => setLoad3d(true);
-    if (tier === "high") {
-      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
-      const id = ric(start, { timeout: 1200 });
-      return () => (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
-    }
-    // Phones: build on the first touch, or by itself a moment after the page settles.
-    const events = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
-    const once = () => {
-      events.forEach((e) => window.removeEventListener(e, once));
-      window.clearTimeout(timer);
-      start();
-    };
-    const timer = window.setTimeout(once, 3500);
-    events.forEach((e) => window.addEventListener(e, once, { passive: true }));
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, once));
-    };
+    // Comes after the landing story: load the 3D as the visitor gets close.
+    const el = stage.current;
+    if (tier === "none" || !el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setLoad3d(true), { rootMargin: "150% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
   }, [tier]);
 
   // Stop rendering when the stage scrolls away.
@@ -137,17 +122,17 @@ export default function Hero() {
   ];
 
   return (
-    <section aria-labelledby="hero-title" className="bp-grid relative overflow-hidden text-white">
+    <section id="studio" aria-labelledby="studio-title" className="bp-grid relative scroll-mt-0 overflow-hidden pt-16 text-white">
       <div className="flex h-[calc(100svh-4rem)] min-h-[620px] flex-col pb-[4.75rem] md:pb-0 lg:grid lg:h-auto lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12">
         {/* Copy + controls */}
         <div className="relative z-10 flex shrink-0 flex-col lg:col-span-5 lg:justify-center lg:py-10 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-4">
           <div className="container-x pb-1 pt-4 sm:pb-3 sm:pt-10 lg:px-0 lg:pt-0">
             <p className="bp-mono hero-in mb-2 text-[0.7rem] uppercase text-blueprint-line" style={{ ["--d" as string]: "0s" }}>
-              Sheet A-00 · Design studio · Live
+              Sheet A-02 · Design studio · Live
             </p>
-            <h1 id="hero-title" className="hero-in text-[1.95rem] font-semibold leading-[1.05] text-white sm:text-5xl lg:text-[3.5rem]" style={{ ["--d" as string]: ".08s" }}>
-              {company.tagline}
-            </h1>
+            <h2 id="studio-title" className="hero-in text-[1.95rem] font-semibold leading-[1.05] text-white sm:text-5xl lg:text-[3.5rem]" style={{ ["--d" as string]: ".08s" }}>
+              Now design yours
+            </h2>
             <p className="hero-in mt-1.5 max-w-xl text-[0.95rem] text-white/80 sm:mt-4 sm:text-lg" style={{ ["--d" as string]: ".16s" }}>
               <span className="sm:hidden">Pick a style and finishes. Watch us rebuild it in 3D.</span>
               <span className="hidden sm:inline">Design your kitchen right here. Pick a style and finishes and watch us rebuild it in 3D, then we make it for real in our Brampton shop.</span>

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { detectTier, type Tier } from "@/lib/device";
 import { buttonClass } from "@/components/ui/Button";
+import Logo from "@/components/ui/Logo";
+import { company } from "@/data/company";
 
 const BlueprintScene = dynamic(() => import("@/components/three/BlueprintScene"), { ssr: false });
 const noopSubscribe = () => () => {};
@@ -21,7 +23,8 @@ const chapters = [
 ];
 
 export default function BuildStory() {
-  const tier = useSyncExternalStore(noopSubscribe, detectTier, () => "none" as Tier);
+  // Server render assumes 3D (the landing must not jump); no-WebGL devices switch to the static story.
+  const tier = useSyncExternalStore(noopSubscribe, detectTier, () => "low" as Tier);
   const section = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
@@ -56,28 +59,40 @@ export default function BuildStory() {
     };
   }, []);
 
-  // Load the 3D only when the visitor scrolls close to it (keeps the first page load light).
+  // Render only while the story is on screen.
   useEffect(() => {
     const el = section.current;
     if (!el || tier === "none") return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        setNear(e.isIntersecting);
-        if (e.isIntersecting && window.scrollY > 40) setLoad(true);
-      },
-      { rootMargin: "60% 0px 60% 0px" },
-    );
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "20% 0px 20% 0px" });
     io.observe(el);
-    const onScroll = () => {
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 1.6 && r.bottom > 0) setLoad(true);
+    return () => io.disconnect();
+  }, [tier]);
+
+  // This is the landing: the heading paints first, then the 3D loads
+  // (desktops when idle; phones on the first touch or scroll, or after a moment).
+  useEffect(() => {
+    if (tier === "none") return;
+    const start = () => setLoad(true);
+    if (tier === "high") {
+      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+      const id = ric(start, { timeout: 1200 });
+      return () => (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
+    }
+    const events = ["pointerdown", "touchstart", "scroll", "wheel", "keydown"] as const;
+    const once = () => {
+      events.forEach((e) => window.removeEventListener(e, once));
+      window.clearTimeout(timer);
+      start();
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const timer = window.setTimeout(once, 3500);
+    events.forEach((e) => window.addEventListener(e, once, { passive: true }));
     return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, once));
     };
   }, [tier]);
+
+  const toStudio = () => document.getElementById("studio")?.scrollIntoView({ behavior: "auto", block: "start" });
 
   if (tier === "none") return <StaticStory />;
 
@@ -91,9 +106,23 @@ export default function BuildStory() {
 
         {/* drawing-sheet frame */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-blueprint-line/30 sm:inset-6" />
-        <div aria-hidden="true" className="pointer-events-none absolute left-3 right-3 top-16 flex items-center justify-between px-3 pt-3 sm:left-6 sm:right-6 sm:top-20 sm:px-5">
-          <span className="bp-mono text-[0.65rem] uppercase text-blueprint-line sm:text-xs">Sheet A-02 · Kitchen renovation</span>
-          <span className="bp-mono text-[0.65rem] uppercase text-blueprint-line sm:text-xs">
+        {/* top bar: brand + skip (the site navbar appears once the story ends) */}
+        <div inert={last} className={`absolute inset-x-3 top-3 flex items-center justify-between gap-3 px-3 pt-3 transition-opacity duration-500 sm:inset-x-6 sm:top-6 sm:px-5 ${last ? "opacity-0" : ""}`}>
+          <Link href="/" aria-label={`${company.name} home`}>
+            <Logo light />
+          </Link>
+          <button
+            type="button"
+            onClick={toStudio}
+            className="bp-mono inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-blueprint-line/50 bg-blueprint-900/50 px-4 text-[0.7rem] uppercase text-white backdrop-blur transition-colors hover:border-brass hover:text-brass"
+          >
+            Skip to builder
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
+          </button>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-[5.25rem] flex items-center justify-between px-3 sm:inset-x-6 sm:top-[6.5rem] sm:px-5">
+          <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">Sheet A-01 · Kitchen renovation</span>
+          <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">
             Phase {String(chapter + 1).padStart(2, "0")}/{String(chapters.length).padStart(2, "0")}
           </span>
         </div>
@@ -109,29 +138,42 @@ export default function BuildStory() {
         </ol>
 
         {/* caption */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-24 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24">
-          <div key={chapter} className="story-caption max-w-md">
-            <p className="bp-mono text-xs uppercase text-brass">
-              {String(chapter + 1).padStart(2, "0")} — {ch.tag}
-            </p>
-            <h2 className="mt-2 text-[2rem] font-semibold leading-[1.05] text-white sm:text-5xl">{ch.title}</h2>
-            <p className="mt-3 text-[1.05rem] text-blueprint-line sm:text-lg">{ch.text}</p>
-            {last && (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:flex">
-                <Link href="/#quote" className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>Start My Kitchen</Link>
-                <Link href="/design-ideas" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6">
-                  Free Design Ideas
-                </Link>
-              </div>
-            )}
-          </div>
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-10 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24">
+          {chapter === 0 ? (
+            <div className="story-caption max-w-xl">
+              <p className="bp-mono text-xs uppercase text-brass">Custom cabinetry · Brampton &amp; the GTA</p>
+              <h1 className="mt-2 text-[2.6rem] font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">{company.tagline}</h1>
+              <p className="mt-3 max-w-md text-[1.05rem] text-blueprint-line sm:text-lg">
+                Scroll to watch us tear out an old kitchen and build a new one. Then design your own.
+              </p>
+            </div>
+          ) : (
+            <div key={chapter} className="story-caption max-w-md">
+              <h1 className="sr-only">{company.tagline}</h1>
+              <p className="bp-mono text-xs uppercase text-brass">
+                {String(chapter + 1).padStart(2, "0")} — {ch.tag}
+              </p>
+              <h2 className="mt-2 text-[2rem] font-semibold leading-[1.05] text-white sm:text-5xl">{ch.title}</h2>
+              <p className="mt-3 text-[1.05rem] text-blueprint-line sm:text-lg">{ch.text}</p>
+              {last && (
+                <div className="mt-6 grid grid-cols-[1.4fr_1fr] gap-3 sm:flex">
+                  <button type="button" onClick={toStudio} className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>
+                    Design yours ↓
+                  </button>
+                  <Link href="/#quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6">
+                    Free quote
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
           <div aria-hidden="true" className="mt-6 h-0.5 w-full max-w-md overflow-hidden bg-white/15">
             <div ref={bar} className="h-full origin-left bg-brass" style={{ transform: "scaleX(0)" }} />
           </div>
         </div>
 
         {chapter === 0 && (
-          <p aria-hidden="true" className="bp-mono pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 animate-pulse text-xs uppercase text-blueprint-line">
+          <p aria-hidden="true" className="bp-mono pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 animate-pulse text-xs uppercase text-blueprint-line">
             Scroll to build ↓
           </p>
         )}
@@ -151,10 +193,11 @@ export default function BuildStory() {
 /** No-3D version (reduced motion, data saver, no WebGL): the same story as a blueprint timeline. */
 function StaticStory() {
   return (
-    <section aria-labelledby="story-title" className="bp-grid py-16 text-white sm:py-24">
+    <section aria-labelledby="story-title" className="bp-grid pb-16 pt-24 text-white sm:pb-24 sm:pt-32">
       <div className="container-x">
-        <p className="bp-mono text-xs uppercase text-brass">Sheet A-02 · Kitchen renovation</p>
-        <h2 id="story-title" className="mt-2 text-[2rem] font-semibold text-white sm:text-[2.6rem]">From old kitchen to new, step by step</h2>
+        <p className="bp-mono text-xs uppercase text-brass">Custom cabinetry · Brampton &amp; the GTA</p>
+        <h1 className="mt-2 text-[2.4rem] font-semibold leading-[1.05] text-white sm:text-6xl">{company.tagline}</h1>
+        <h2 id="story-title" className="mt-6 text-[1.6rem] font-semibold text-white sm:text-[2.2rem]">From old kitchen to new, step by step</h2>
         <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {chapters.map((c, i) => (
             <li key={c.tag} className="border border-blueprint-line/30 p-5">
