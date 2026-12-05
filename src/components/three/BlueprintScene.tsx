@@ -11,6 +11,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { makeWoodTexture } from "./textures";
+import { POP, SCAN, WHITE, applyItem, createItems, createLibrary, createPendants, createScanBeam } from "./kitchenModel";
+import type { StudioConfig } from "@/data/studio";
 
 type V3 = [number, number, number];
 export type ProgressRef = React.RefObject<number>;
@@ -28,7 +30,9 @@ const rand = (i: number, salt = 0) => {
   return x - Math.floor(x);
 };
 
-/* Story timeline (fractions of the section's scroll). Keep in sync with BuildStory captions. */
+/* Story timeline, as fractions of the story part of the scroll. After STORY_END the
+ * same kitchen stays on screen and becomes the design studio. Keep in sync with BuildStory. */
+export const STORY_END = 0.84;
 export const PHASES = {
   plan: [0, 0.14],
   today: [0.14, 0.24],
@@ -57,43 +61,6 @@ const OLD: Piece[] = [
   { s: [0.8, 1.75, 0.7], p: [1.55, 0.875, 0.36], mat: "oldWhite" },
   { s: [0.62, 0.92, 0.62], p: [2.3, 0.46, 0.33], mat: "oldBeige" },
 ];
-
-// New kitchen. `order` (0..1) sets when it lands during the build; `from` is the fly-in offset.
-const NEW: Piece[] = [
-  // carcasses
-  ...[-2.2, -1.6, -1.0, -0.4, 0.2].map((x, i) => ({ s: [0.58, 0.82, 0.58] as V3, p: [x, 0.47, 0.31] as V3, mat: "carcass", order: 0.02 + i * 0.04, from: [0, -1.4, 0] as V3 })),
-  { s: [2.98, 0.08, 0.6], p: [-1.0, 0.04, 0.3], mat: "toeKick", order: 0, from: [0, -0.6, 0] },
-  // navy drawer fronts (3 per base)
-  ...[-2.2, -1.6, -1.0, -0.4, 0.2].flatMap((x, i) =>
-    [0.25, 0.53, 0.77].map((y, j) => ({
-      s: [0.57, j === 2 ? 0.18 : 0.27, 0.025] as V3,
-      p: [x, y, 0.615] as V3,
-      mat: "navy",
-      order: 0.22 + i * 0.035 + j * 0.012,
-      from: [0, 0, 1.1] as V3,
-    })),
-  ),
-  // quartz counter
-  { s: [3.1, 0.04, 0.66], p: [-0.95, 0.9, 0.33], mat: "quartz", order: 0.46, from: [0, 1.6, 0] },
-  // white uppers to the ceiling
-  ...[-2.2, -1.6, -1.0, -0.4, 0.2].map((x, i) => ({ s: [0.58, 1.05, 0.36] as V3, p: [x, 2.05, 0.19] as V3, mat: "white", order: 0.5 + i * 0.035, from: [0, 1.4, 0] as V3 })),
-  // range hood
-  { s: [0.62, 0.5, 0.42], p: [-1.0, 1.72, 0.25], mat: "white", order: 0.62, from: [0, 1.2, 0] },
-  // tall pantry tower (oak)
-  { s: [0.9, 2.55, 0.62], p: [0.98, 1.28, 0.32], mat: "oak", order: 0.66, from: [1.4, 0, 0] },
-  { s: [0.86, 2.48, 0.02], p: [0.98, 1.28, 0.64], mat: "oakDoor", order: 0.72, from: [0, 0, 1.2] },
-  // fridge panel
-  { s: [0.9, 2.1, 0.66], p: [1.95, 1.05, 0.34], mat: "steel", order: 0.7, from: [1.6, 0, 0] },
-  // island
-  { s: [2.0, 0.86, 0.9], p: [-0.7, 0.45, 2.05], mat: "navy", order: 0.76, from: [0, -1.4, 0] },
-  { s: [2.25, 0.05, 1.05], p: [-0.7, 0.905, 2.05], mat: "quartz", order: 0.84, from: [0, 1.5, 0] },
-  { s: [0.05, 0.9, 1.05], p: [-1.8, 0.45, 2.05], mat: "quartz", order: 0.86, from: [-1.2, 0, 0] },
-  // backsplash
-  { s: [3.1, 0.6, 0.015], p: [-0.95, 1.21, 0.012], mat: "tile", order: 0.9, from: [0, 0, 0.8] },
-];
-
-const PULLS: V3[] = [-2.2, -1.6, -1.0, -0.4, 0.2].flatMap((x) => [0.31, 0.6, 0.81].map((y) => [x, y, 0.635] as V3));
-const PENDANTS: V3[] = [[-1.3, 1.95, 2.05], [-0.7, 1.95, 2.05], [-0.1, 1.95, 2.05]];
 
 /* ── Materials ───────────────────────────────────────────────────────────── */
 function useMaterials() {
@@ -165,13 +132,41 @@ function usePieces(pieces: Piece[], mats: Record<string, THREE.MeshStandardMater
 }
 
 /* ── The story ───────────────────────────────────────────────────────────── */
-function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolean }) {
+type StoryProps = { progress: ProgressRef; portrait: boolean; config: StudioConfig; yaw: React.RefObject<number>; onReady: () => void };
+
+function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
   const mats = useMaterials();
   const oldInst = usePieces(OLD, mats);
-  const newInst = usePieces(NEW, mats);
+  const lib = useMemo(() => createLibrary(), []);
+  const items = useMemo(() => createItems(lib), [lib]);
+  const pendants = useMemo(() => createPendants(lib), [lib]);
+  const sweep = useMemo(() => createScanBeam(), []);
+  // one tiny mesh per finish, shown only while shaders compile on the first frame
+  const warm = useMemo(() => {
+    const g = new THREE.Group();
+    lib.all().forEach((m, i) => {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), m);
+      w.position.set(i * 0.02, -5, 0);
+      g.add(w);
+    });
+    g.visible = false;
+    return g;
+  }, [lib]);
+  const warmed = useRef(false);
+  const cfg = useRef(config);
+  const scanStart = useRef(-10);
+  const camYaw = useRef(0);
   const root = useRef<THREE.Group>(null);
   const eased = useRef(-1);
-  const { invalidate, scene, camera } = useThree();
+  const { invalidate, scene, camera, gl, size } = useThree();
+
+  useEffect(() => {
+    if (cfg.current !== config) {
+      cfg.current = config;
+      scanStart.current = performance.now() / 1000;
+      invalidate();
+    }
+  }, [config, invalidate]);
 
   // room shell: solid surfaces + blueprint outlines
   const shell = useMemo(() => {
@@ -247,30 +242,6 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
     return { g, m, gm: glow.material as THREE.MeshBasicMaterial };
   }, []);
 
-  // pendants + pulls
-  const fixtures = useMemo(() => {
-    const g = new THREE.Group();
-    const glowMat = new THREE.MeshStandardMaterial({ color: "#fff3dc", emissive: "#ffcf8a", emissiveIntensity: 0, transparent: true });
-    const shadeMat = mats.brass.clone();
-    PENDANTS.forEach((p) => {
-      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.75, 6), shadeMat);
-      cord.position.set(p[0], p[1] + 0.4, p[2]);
-      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.17, 24, 1, true), shadeMat);
-      shade.position.set(...p);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), glowMat);
-      bulb.position.set(p[0], p[1] - 0.06, p[2]);
-      g.add(cord, shade, bulb);
-    });
-    const pullMat = mats.brass.clone();
-    const pullGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.24, 6);
-    pullGeo.rotateZ(Math.PI / 2);
-    const pulls = new THREE.InstancedMesh(pullGeo, pullMat, PULLS.length);
-    const m4 = new THREE.Matrix4();
-    PULLS.forEach((p, i) => pulls.setMatrixAt(i, m4.makeTranslation(...p)));
-    g.add(pulls);
-    return { g, glowMat, shadeMat, pullMat };
-  }, [mats]);
-
   const light = useRef<THREE.PointLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
@@ -278,6 +249,9 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
   const camPos = useMemo(() => new THREE.Vector3(), []);
   const camTgt = useMemo(() => new THREE.Vector3(), []);
   const tmpV = useMemo(() => new THREE.Vector3(), []);
+  const bPos = useMemo(() => new THREE.Vector3(), []);
+  const bTgt = useMemo(() => new THREE.Vector3(), []);
+  const rightV = useMemo(() => new THREE.Vector3(), []);
 
   // camera keyframes [P, position, target]
   const keys = useMemo(
@@ -301,12 +275,31 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
   }, [invalidate]);
 
   useFrame((_, dt) => {
+    const now = performance.now() / 1000;
+    let busy = false;
+    if (!warmed.current) {
+      // Compile every shader and upload every texture now, so nothing stalls mid-scroll.
+      warmed.current = true;
+      warm.visible = true;
+      items.forEach((it) => (it.inner.visible = true));
+      lib.all().forEach((m) => m.map && gl.initTexture(m.map));
+      items.forEach((it) => applyItem(lib, it, cfg.current, now, false));
+      // compile off the main thread where the browser supports it, then fade in
+      gl.compileAsync(scene, camera)
+        .catch(() => {})
+        .then(() => {
+          onReady();
+          invalidate();
+        });
+      warm.visible = false;
+    }
     const target = progress.current ?? 0;
     if (eased.current < 0) eased.current = target;
     eased.current += (target - eased.current) * Math.min(1, dt * 7);
-    if (Math.abs(target - eased.current) > 0.0004) invalidate();
+    if (Math.abs(target - eased.current) > 0.0004) busy = true;
     else eased.current = target;
-    const P = eased.current;
+    const E = eased.current;
+    const P = Math.min(1, E / STORY_END);
 
     // blueprint ↔ finished
     const bp = 1 - smooth(range(P, 0.86, 0.97));
@@ -382,33 +375,52 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
     scan.g.position.set(-2.6 + sc * 5.2, 1.35, 0.6);
     scan.g.visible = scanOn > 0.01;
 
-    // new kitchen: lines drafted by the scan, then each piece flies in and lands
-    newInst.forEach(({ mesh, mat, line, lmat, piece, i }) => {
-      const o = piece.order ?? 0;
-      const xNorm = (piece.p[0] + 2.6) / 5.2;
+    // new kitchen: drafted by the scan, flies in piece by piece; later rebuilt by the studio sweep
+    const c = cfg.current;
+    const su = range(now, scanStart.current, scanStart.current + SCAN);
+    const scanning = now - scanStart.current < SCAN + POP;
+    if (scanning) busy = true;
+    const sweepX = -3.3 + smooth(su) * 6.8;
+    sweep.update(sweepX, su > 0 && su < 1 ? Math.sin(Math.PI * su) : 0, now);
+    items.forEach((it, i) => {
+      if (!scanning || sweepX > it.x) applyItem(lib, it, c, now, scanning);
+      const xNorm = (it.base[0] + 2.6) / 5.2;
       const draw = range(sc, xNorm - 0.12, xNorm + 0.05);
-      lmat.dashSize = draw;
-      const start = PHASES.build[0] + o * (PHASES.build[1] - PHASES.build[0] - 0.05);
+      it.lmat.dashSize = draw;
+      const start = PHASES.build[0] + it.order * (PHASES.build[1] - PHASES.build[0] - 0.05);
       const t = range(P, start, start + 0.05);
       const k = easeOutBack(t);
-      const f = piece.from ?? [0, 1, 0];
-      mesh.position.set(piece.p[0] + f[0] * (1 - k), piece.p[1] + f[1] * (1 - k), piece.p[2] + f[2] * (1 - k));
-      mesh.rotation.set((1 - k) * (rand(i, 11) - 0.5) * 0.8, (1 - k) * (rand(i, 12) - 0.5) * 0.8, 0);
-      mat.opacity = smooth(range(t, 0, 0.5));
-      mesh.visible = mat.opacity > 0.01;
-      line.visible = draw > 0 && bp > 0.01;
-      lmat.opacity = bp * (1 - 0.65 * mat.opacity);
-      // landing flash on the outline
-      lmat.color.copy(LINE).lerp(tmpCol.set("#ffffff"), t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0);
+      it.outer.position.set(it.base[0] + it.from[0] * (1 - k), it.base[1] + it.from[1] * (1 - k), it.base[2] + it.from[2] * (1 - k));
+      it.outer.rotation.set((1 - k) * (rand(i, 11) - 0.5) * 0.8, (1 - k) * (rand(i, 12) - 0.5) * 0.8, 0);
+      it.inner.visible = t > 0;
+      const p = range(now, it.popAt, it.popAt + POP);
+      if (p > 0 && p < 1) {
+        busy = true;
+        const bump = Math.sin(Math.PI * p) * (1 - p);
+        if (it.front) it.inner.scale.set(1 + bump * 0.06, 1 + bump * 0.06, Math.max(0.05, easeOutBack(p)));
+        else it.inner.scale.setScalar(1 + bump * 0.05);
+        it.inner.position.z = it.front ? bump * 0.08 : 0;
+      } else {
+        it.inner.scale.setScalar(Math.max(0.001, 0.35 + 0.65 * smooth(range(t, 0, 0.6))));
+        it.inner.position.z = 0;
+      }
+      const flash = p > 0 && p < 1 ? 1 - p : 0;
+      const landing = t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0;
+      const storyLine = draw > 0 ? bp * (1 - 0.65 * smooth(range(t, 0, 0.5))) : 0;
+      it.lmat.opacity = Math.max(storyLine, flash);
+      it.lmat.color.copy(LINE).lerp(WHITE, Math.max(landing, flash));
+      it.line.visible = it.lmat.opacity > 0.01;
     });
 
-    // fixtures arrive last, lights switch on in the reveal
-    const fx = smooth(range(P, 0.83, 0.9));
-    fixtures.shadeMat.opacity = fx;
-    fixtures.pullMat.opacity = smooth(range(P, 0.74, 0.82));
-    fixtures.glowMat.opacity = fx;
-    fixtures.glowMat.emissiveIntensity = 2.2 * (1 - bp);
-    fixtures.g.visible = fx > 0.01 || fixtures.pullMat.opacity > 0.01;
+    // pendants drop in, then the lights switch on in the reveal
+    const fxT = range(P, 0.83, 0.9);
+    pendants.g.position.y = (1 - easeOutBack(fxT)) * 1.6;
+    pendants.g.visible = fxT > 0;
+    const [, hwMat] = lib.resolve("hw", c);
+    pendants.shades.forEach((m) => {
+      if (m.material !== hwMat && (!scanning || sweepX > m.position.x)) m.material = hwMat;
+    });
+    lib.fixed.bulb.emissiveIntensity = 2.2 * (1 - bp);
 
     // camera along the keyframes
     let a = keys[0];
@@ -427,8 +439,33 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
       // phones: pull back along the view direction so the whole room fits
       camPos.sub(camTgt).multiplyScalar(1.45 + 0.55 * (1 - smooth(range(P, 0.1, 0.22)))).add(camTgt);
     }
+    // studio view: the finished kitchen framed beside the controls, drag to orbit
+    const B = smooth(range(E, STORY_END, STORY_END + 0.05));
+    if (B > 0) {
+      const y = yaw.current ?? 0;
+      camYaw.current += (y - camYaw.current) * 0.1;
+      if (Math.abs(y - camYaw.current) > 0.001) busy = true;
+      const aspect = size.width / Math.max(1, size.height);
+      const k = Math.min(2.0, Math.max(0.95, 1.5 / aspect));
+      bTgt.set(-0.5, 1.0, 1.25);
+      tmpV.set(3.3, 1.55, 5.3).applyAxisAngle(THREE.Object3D.DEFAULT_UP, camYaw.current).multiplyScalar(aspect < 0.9 ? k * 0.86 : k);
+      if (aspect < 0.9) {
+        // phones: controls sit below, so lift the kitchen up the screen
+        bTgt.y -= 0.85;
+        bTgt.x += 0.35;
+      }
+      else {
+        // desktops: controls sit on the left, so slide the kitchen right
+        rightV.copy(tmpV).cross(THREE.Object3D.DEFAULT_UP).normalize();
+        bTgt.addScaledVector(rightV, 1.1 * k);
+      }
+      bPos.copy(bTgt).add(tmpV);
+      camPos.lerp(bPos, B);
+      camTgt.lerp(bTgt, B);
+    }
     camera.position.copy(camPos);
     camera.lookAt(camTgt);
+    if (busy) invalidate();
   });
 
   return (
@@ -448,20 +485,34 @@ function Story({ progress, portrait }: { progress: ProgressRef; portrait: boolea
           <primitive object={o.line} />
         </group>
       ))}
-      {newInst.map((o) => (
-        <group key={`n${o.i}`}>
-          <primitive object={o.mesh} />
-          <primitive object={o.line} />
-        </group>
+      {items.map((it, i) => (
+        <primitive key={`n${i}`} object={it.outer} />
       ))}
+      <primitive object={pendants.g} />
+      <primitive object={sweep.beam} />
+      <primitive object={sweep.sparks} />
+      <primitive object={warm} />
       <primitive object={dust.pts} />
       <primitive object={scan.g} />
-      <primitive object={fixtures.g} />
     </group>
   );
 }
 
-export default function BlueprintScene({ progress, high, active }: { progress: ProgressRef; high: boolean; active: boolean }) {
+export default function BlueprintScene({
+  progress,
+  high,
+  active,
+  config,
+  yaw,
+  onReady,
+}: {
+  progress: ProgressRef;
+  high: boolean;
+  active: boolean;
+  config: StudioConfig;
+  yaw: React.RefObject<number>;
+  onReady: () => void;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const portrait = typeof window !== "undefined" && window.innerWidth / window.innerHeight < 0.8;
   return (
@@ -478,7 +529,7 @@ export default function BlueprintScene({ progress, high, active }: { progress: P
         }}
       >
         <ScrollInvalidator />
-        <Story progress={progress} portrait={portrait} />
+        <Story progress={progress} portrait={portrait} config={config} yaw={yaw} onReady={onReady} />
       </Canvas>
     </div>
   );

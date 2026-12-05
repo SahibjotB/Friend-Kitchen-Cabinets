@@ -3,11 +3,18 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { detectTier, type Tier } from "@/lib/device";
 import { buttonClass } from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
 import { company } from "@/data/company";
+import StudioControls, { type TabId } from "@/components/ui/StudioControls";
+import { CABINETS, COUNTERS, DEFAULT_CONFIG, HARDWARE, ISLANDS, STYLES, describe, findFinish, type StudioConfig } from "@/data/studio";
+
+// Fraction of the section's scroll where the story ends and the studio takes over (matches STORY_END in BlueprintScene).
+const STORY_END = 0.84;
+const STUDIO_AT = STORY_END + 0.03;
+const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
 const BlueprintScene = dynamic(() => import("@/components/three/BlueprintScene"), { ssr: false });
 const noopSubscribe = () => () => {};
@@ -31,6 +38,14 @@ export default function BuildStory() {
   const [chapter, setChapter] = useState(0);
   const [load, setLoad] = useState(false);
   const [near, setNear] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [studio, setStudio] = useState(false);
+  const studioRef = useRef(false);
+  const [config, setConfig] = useState<StudioConfig>(DEFAULT_CONFIG);
+  const [tab, setTab] = useState<TabId>("style");
+  const [flash, setFlash] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const yaw = useRef(0);
 
   // Track scroll progress through the section (0 at the top, 1 when it ends).
   useEffect(() => {
@@ -42,9 +57,16 @@ export default function BuildStory() {
       const total = r.height - window.innerHeight;
       const p = Math.min(1, Math.max(0, -r.top / total));
       progress.current = p;
-      if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+      const sp = Math.min(1, p / STORY_END);
+      if (bar.current) bar.current.style.transform = `scaleX(${sp})`;
+      const inStudio = p >= STUDIO_AT;
+      if (inStudio !== studioRef.current) {
+        studioRef.current = inStudio;
+        setStudio(inStudio);
+        document.documentElement.dataset.story = inStudio ? "done" : "playing";
+      }
       let c = 0;
-      chapters.forEach((ch, i) => p >= ch.at && (c = i));
+      chapters.forEach((ch, i) => sp >= ch.at && (c = i));
       if (c !== last) {
         last = c;
         setChapter(c);
@@ -56,6 +78,36 @@ export default function BuildStory() {
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      delete document.documentElement.dataset.story;
+    };
+  }, []);
+
+  // In the studio, drag (or swipe sideways) to orbit the kitchen; vertical swipes still scroll.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let startX = 0;
+    let startYaw = 0;
+    let down = false;
+    const onDown = (e: PointerEvent) => {
+      if (!studioRef.current || (e.target as HTMLElement).closest("button,a,[role=tablist]")) return;
+      down = true;
+      startX = e.clientX;
+      startYaw = yaw.current;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (down) yaw.current = Math.max(-0.8, Math.min(0.8, startYaw - (e.clientX - startX) * 0.006));
+    };
+    const onUp = () => (down = false);
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
   }, []);
 
@@ -68,31 +120,41 @@ export default function BuildStory() {
     return () => io.disconnect();
   }, [tier]);
 
-  // This is the landing: the heading paints first, then the 3D loads
-  // (desktops when idle; phones on the first touch or scroll, or after a moment).
+  // This is the landing: the heading paints first, then the 3D loads straight away
+  // (shaders are compiled on its first frame and it fades in, so nothing pops mid-scroll).
   useEffect(() => {
     if (tier === "none") return;
-    const start = () => setLoad(true);
-    if (tier === "high") {
-      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
-      const id = ric(start, { timeout: 1200 });
-      return () => (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
-    }
-    const events = ["pointerdown", "touchstart", "scroll", "wheel", "keydown"] as const;
-    const once = () => {
-      events.forEach((e) => window.removeEventListener(e, once));
-      window.clearTimeout(timer);
-      start();
-    };
-    const timer = window.setTimeout(once, 3500);
-    events.forEach((e) => window.addEventListener(e, once, { passive: true }));
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, once));
-    };
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+    const id = ric(() => setLoad(true), { timeout: 900 });
+    return () => (window.cancelIdleCallback ?? window.clearTimeout)(id as number);
   }, [tier]);
 
-  const toStudio = () => document.getElementById("studio")?.scrollIntoView({ behavior: "auto", block: "start" });
+  const toStudio = () => {
+    const el = section.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * (STUDIO_AT + 0.04), behavior: "auto" });
+  };
+  const update = useCallback((patch: Partial<StudioConfig>) => {
+    setConfig((c) => ({ ...c, ...patch }));
+    setFlash((n) => n + 1);
+  }, []);
+  const surprise = () =>
+    update({ style: pick(STYLES).id, cabinets: pick(CABINETS).id, island: pick(ISLANDS).id, counter: pick(COUNTERS).id, hardware: pick(HARDWARE).id });
+  const quoteThis = () => {
+    const text = `My design from the studio: ${describe(config)}.`;
+    try {
+      sessionStorage.setItem("fkc-design", text);
+    } catch {}
+    window.dispatchEvent(new CustomEvent("fkc:design", { detail: text }));
+  };
+  const spec: [string, string][] = [
+    ["Door", STYLES.find((st) => st.id === config.style)!.label],
+    ["Cabinets", findFinish(CABINETS, config.cabinets).label],
+    ["Island", config.island === "match" ? "Matching" : findFinish(ISLANDS, config.island).label],
+    ["Counter", findFinish(COUNTERS, config.counter).label],
+    ["Hardware", findFinish(HARDWARE, config.hardware).label],
+  ];
 
   if (tier === "none") return <StaticStory />;
 
@@ -100,14 +162,18 @@ export default function BuildStory() {
   const last = chapter === chapters.length - 1;
 
   return (
-    <section ref={section} id="our-process-3d" aria-label="How we rebuild your kitchen" className="relative h-[560svh] bg-blueprint">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bp-grid">
-        {load && <BlueprintScene progress={progress} high={tier === "high"} active={near} />}
+    <section ref={section} id="our-process-3d" aria-label="How we rebuild your kitchen" className="relative h-[640svh] bg-blueprint">
+      <div ref={stage} className={`sticky top-0 h-[100svh] touch-pan-y overflow-hidden bp-grid ${studio ? "cursor-grab active:cursor-grabbing" : ""}`}>
+        {load && (
+          <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
+            <BlueprintScene progress={progress} high={tier === "high"} active={near} config={config} yaw={yaw} onReady={() => setReady(true)} />
+          </div>
+        )}
 
         {/* drawing-sheet frame */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-blueprint-line/30 sm:inset-6" />
         {/* top bar: brand + skip (the site navbar appears once the story ends) */}
-        <div inert={last} className={`absolute inset-x-3 top-3 flex items-center justify-between gap-3 px-3 pt-3 transition-opacity duration-500 sm:inset-x-6 sm:top-6 sm:px-5 ${last ? "opacity-0" : ""}`}>
+        <div inert={last || studio} className={`absolute inset-x-3 top-3 flex items-center justify-between gap-3 px-3 pt-3 transition-opacity duration-500 sm:inset-x-6 sm:top-6 sm:px-5 ${last || studio ? "opacity-0" : ""}`}>
           <Link href="/" aria-label={`${company.name} home`}>
             <Logo light />
           </Link>
@@ -120,7 +186,7 @@ export default function BuildStory() {
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
           </button>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-[5.25rem] flex items-center justify-between px-3 sm:inset-x-6 sm:top-[6.5rem] sm:px-5">
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-3 top-[5.25rem] flex items-center justify-between px-3 transition-opacity duration-500 sm:inset-x-6 sm:top-[6.5rem] sm:px-5 ${studio ? "opacity-0" : ""}`}>
           <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">Sheet A-01 · Kitchen renovation</span>
           <span className="bp-mono text-[0.62rem] uppercase text-blueprint-line sm:text-xs">
             Phase {String(chapter + 1).padStart(2, "0")}/{String(chapters.length).padStart(2, "0")}
@@ -128,7 +194,7 @@ export default function BuildStory() {
         </div>
 
         {/* phase rail (desktop) */}
-        <ol aria-hidden="true" className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 space-y-4 lg:block">
+        <ol aria-hidden="true" className={`pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 space-y-4 transition-opacity duration-500 lg:block ${studio ? "opacity-0" : ""}`}>
           {chapters.map((c, i) => (
             <li key={c.tag} className={`bp-mono flex items-center justify-end gap-3 text-xs uppercase transition-colors duration-500 ${i === chapter ? "text-white" : i < chapter ? "text-blueprint-line" : "text-blueprint-line/40"}`}>
               {c.tag}
@@ -138,7 +204,7 @@ export default function BuildStory() {
         </ol>
 
         {/* caption */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-10 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24">
+        <div inert={studio} className={`transition-opacity duration-500 ${studio ? "pointer-events-none opacity-0" : ""} absolute inset-x-0 bottom-0 bg-gradient-to-t from-blueprint-900/90 via-blueprint-900/50 to-transparent px-5 pb-10 pt-20 sm:px-10 sm:pb-14 lg:inset-x-auto lg:left-0 lg:max-w-2xl lg:bg-gradient-to-r lg:from-blueprint-900/80 lg:via-blueprint-900/40 lg:pb-16 lg:pr-24`}>
           {chapter === 0 ? (
             <div className="story-caption max-w-xl">
               <p className="bp-mono text-xs uppercase text-brass">Custom cabinetry · Brampton &amp; the GTA</p>
@@ -158,7 +224,7 @@ export default function BuildStory() {
               {last && (
                 <div className="mt-6 grid grid-cols-[1.4fr_1fr] gap-3 sm:flex">
                   <button type="button" onClick={toStudio} className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>
-                    Design yours ↓
+                    Make it yours ↓
                   </button>
                   <Link href="/#quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6">
                     Free quote
@@ -171,6 +237,41 @@ export default function BuildStory() {
             <div ref={bar} className="h-full origin-left bg-brass" style={{ transform: "scaleX(0)" }} />
           </div>
         </div>
+
+        {/* Studio: the same kitchen, now editable */}
+        <div
+          inert={!studio}
+          aria-hidden={!studio}
+          className={`studio-panel absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-blueprint-900/88 px-5 pb-[5.25rem] pt-4 text-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md md:pb-6 lg:inset-y-0 lg:left-0 lg:right-auto lg:flex lg:w-[min(34rem,42vw)] lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:bg-gradient-to-r lg:from-blueprint-900/95 lg:via-blueprint-900/90 lg:via-75% lg:to-blueprint-900/0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-16 lg:shadow-none lg:backdrop-blur-none ${
+            studio ? "is-open" : ""
+          }`}
+        >
+          <p className="bp-mono text-[0.68rem] uppercase text-brass">Sheet A-02 · Design studio · Live</p>
+          <h2 className="mt-1 text-[1.6rem] font-semibold leading-tight text-white lg:text-5xl">Now make it yours</h2>
+          <p className="mb-3 hidden text-white/75 lg:mt-3 lg:mb-6 lg:block lg:text-lg">
+            This is the kitchen we just built. Change the doors, colours, counter and hardware and watch us rebuild it.
+          </p>
+          <StudioControls tab={tab} setTab={setTab} config={config} update={update} surprise={surprise} quoteThis={quoteThis} />
+        </div>
+        {studio && (
+          <>
+            <div className="pointer-events-none absolute right-3 top-[4.75rem] flex gap-2 sm:right-6 lg:top-24">
+              <span className="bp-mono rounded-md border border-blueprint-line/40 bg-blueprint-900/70 px-2 py-1 text-[0.62rem] uppercase text-blueprint-line backdrop-blur">Drag to look around</span>
+              <span key={flash} className="bp-mono hud-ping rounded-md border border-brass/50 bg-blueprint-900/70 px-2 py-1 text-[0.62rem] uppercase text-brass backdrop-blur">
+                {flash ? "Rebuilding" : "Rev. 01"}
+              </span>
+            </div>
+            <dl className="bp-mono pointer-events-none absolute bottom-6 right-6 hidden w-64 grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-md border border-blueprint-line/40 bg-blueprint-900/75 p-3 text-[0.62rem] uppercase text-blueprint-line backdrop-blur lg:grid">
+              {spec.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-blueprint-line/70">{k}</dt>
+                  <dd key={v} className="spec-in truncate text-white">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="sr-only" aria-live="polite">Current design: {describe(config)}.</p>
+          </>
+        )}
 
         {chapter === 0 && (
           <p aria-hidden="true" className="bp-mono pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 animate-pulse text-xs uppercase text-blueprint-line">

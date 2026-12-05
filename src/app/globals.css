@@ -214,3 +214,10 @@
   from { opacity: 0; transform: rotateX(-48deg) translateY(40px) scale(0.94); }
   to { opacity: 1; transform: none; }
 }
+
+/* Studio panel rises over the finished kitchen when the story ends */
+.studio-panel { transform: translateY(105%); opacity: 0; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+.studio-panel.is-open { transform: none; opacity: 1; }
+@media (min-width: 1024px) {
+  .studio-panel { transform: translateX(-30%); }
+}

@@ -1,4 +1,3 @@
-import Hero from "@/components/sections/Hero";
 import BuildStory from "@/components/sections/BuildStory";
 import Services from "@/components/sections/Services";
 import Portfolio from "@/components/sections/Portfolio";
@@ -11,7 +10,6 @@ export default function Home() {
   return (
     <>
       <BuildStory />
-      <Hero />
       <Services />
       <Ticker words={["Shaker", "Slab", "Walnut", "Quartz", "Brass", "Sage", "Oak", "Calacatta"]} />
       <Portfolio />

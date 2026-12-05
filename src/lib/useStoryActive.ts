@@ -11,6 +11,7 @@ function subscribe(cb: () => void) {
   window.addEventListener("scroll", cb, { passive: true });
   window.addEventListener("resize", cb);
   const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-story"] });
   mo.observe(document.body, { childList: true, subtree: true });
   return () => {
     window.removeEventListener("scroll", cb);
@@ -22,7 +23,8 @@ function subscribe(cb: () => void) {
 function snapshot() {
   const el = document.getElementById("our-process-3d");
   if (!el) return false;
-  return el.getBoundingClientRect().bottom > window.innerHeight + 2;
+  // hidden while the story plays; shown once the studio takes over, and after the section
+  return document.documentElement.dataset.story !== "done" && el.getBoundingClientRect().bottom > window.innerHeight + 2;
 }
 
 export function useStoryActive(home: boolean) {
