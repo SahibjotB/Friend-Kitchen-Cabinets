@@ -4,7 +4,7 @@ import PortfolioGrid from "./PortfolioGrid";
 
 export default function Portfolio() {
   return (
-    <section id="portfolio" aria-labelledby="portfolio-title" className="py-16 sm:py-24">
+    <section id="portfolio" aria-labelledby="portfolio-title" className="bp-grid-light py-16 sm:py-24">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading id="portfolio-title" eyebrow="Our work" title="Recent projects across the GTA" />
