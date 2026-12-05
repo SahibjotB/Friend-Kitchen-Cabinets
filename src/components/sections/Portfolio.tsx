@@ -5,10 +5,10 @@ import { buttonClass } from "@/components/ui/Button";
 
 // Layered collage: each photo sits at its own depth and drifts at its own speed.
 const LAYOUT = [
-  { slug: "gray-kitchen-granite-island", cls: "col-span-2 aspect-[4/3] lg:left-0 lg:top-0 lg:w-[58%] lg:aspect-[4/5]", depth: "depth-1", sizes: "(min-width:1024px) 34vw, 92vw" },
-  { slug: "navy-double-vanity", cls: "aspect-[3/4] lg:right-0 lg:top-[6%] lg:w-[38%]", depth: "depth-3", sizes: "(min-width:1024px) 22vw, 46vw" },
+  { slug: "white-shaker-kitchen-glass-uppers", cls: "col-span-2 aspect-[4/3] lg:left-0 lg:top-0 lg:w-[58%] lg:aspect-[4/5]", depth: "depth-1", sizes: "(min-width:1024px) 34vw, 92vw" },
+  { slug: "vessel-sink-vanity", cls: "aspect-[3/4] lg:right-0 lg:top-[6%] lg:w-[38%]", depth: "depth-3", sizes: "(min-width:1024px) 22vw, 46vw" },
   { slug: "built-in-wardrobe", cls: "aspect-[3/4] lg:bottom-[2%] lg:left-[26%] lg:w-[32%] lg:aspect-square", depth: "depth-2", sizes: "(min-width:1024px) 19vw, 46vw" },
-  { slug: "white-kitchen-fluted-navy-island", cls: "col-span-2 aspect-[4/3] lg:bottom-[10%] lg:right-[2%] lg:w-[40%]", depth: "depth-2", sizes: "(min-width:1024px) 24vw, 92vw" },
+  { slug: "gray-basement-kitchen", cls: "col-span-2 aspect-[4/3] lg:bottom-[10%] lg:right-[2%] lg:w-[40%]", depth: "depth-2", sizes: "(min-width:1024px) 24vw, 92vw" },
 ];
 
 export default function Portfolio() {

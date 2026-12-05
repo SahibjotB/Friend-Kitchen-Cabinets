@@ -76,7 +76,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
+        {/* phones move between sheets with the menu, so the footer is desktop only */}
+        <div className="hidden lg:block">
+          <Footer />
+        </div>
         <MobileCtaBar />
         <script
           type="application/ld+json"

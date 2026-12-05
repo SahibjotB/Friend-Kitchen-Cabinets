@@ -26,19 +26,20 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
   const msgRef = useRef<HTMLTextAreaElement>(null);
 
   // "Quote this design" in the landing studio drops the chosen design into the message.
+  // On phones, the style picker on the design ideas sheet does the same for that form.
   useEffect(() => {
-    if (ideas) return;
+    const key = ideas ? "fkc-style" : "fkc-design";
     const fill = (text: string | null) => {
       const el = msgRef.current;
       if (!el || !text) return;
-      if (!el.value || el.value.startsWith("My design from the studio:")) el.value = text;
+      if (!el.value || el.value.startsWith("My design")) el.value = text;
     };
     try {
-      fill(sessionStorage.getItem("fkc-design"));
+      fill(sessionStorage.getItem(key));
     } catch {}
     const on = (e: Event) => fill((e as CustomEvent<string>).detail);
-    window.addEventListener("fkc:design", on);
-    return () => window.removeEventListener("fkc:design", on);
+    window.addEventListener(`fkc:${ideas ? "style" : "design"}`, on);
+    return () => window.removeEventListener(`fkc:${ideas ? "style" : "design"}`, on);
   }, [ideas]);
 
   async function onFiles(list: FileList | null) {

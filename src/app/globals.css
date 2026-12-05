@@ -253,3 +253,40 @@
 @media (max-width: 1023px) {
   .depth-1, .depth-2, .depth-3 { --d-from: 0; --d-to: 0; }
 }
+
+/* ── Phone sheets (src/components/mobile) ────────────────────────────────── */
+.flip { perspective: 1200px; position: relative; }
+.flip-inner { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1); }
+.flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+.m-hero-img { transform: scale(1.06); }
+@keyframes m-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.m-pop { animation: m-pop 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+.m-fade { animation: m-fade 0.25s ease both; }
+@keyframes m-cue { 0% { transform: translate(-50%, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, 12px); opacity: 0; } }
+.m-scroll-cue::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; border-radius: 2px; background: var(--color-brass); animation: m-cue 1.6s ease-in-out infinite; }
+@keyframes m-nudge-x { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }
+.m-nudge-x { animation: m-nudge-x 1.4s ease-in-out infinite; }
+@keyframes m-hand { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-8deg); } }
+.m-hint-hand { animation: m-hand 1.6s ease-in-out infinite; }
+@keyframes m-slide { 0%, 100% { transform: scale(0.88); opacity: 0.5; } 50% { transform: none; opacity: 1; } }
+@keyframes m-hero { from { transform: scale(1.06); } to { transform: scale(1.2) translateY(14%); filter: brightness(0.45); } }
+@keyframes m-next { from { transform: scale(1.25); } to { transform: scale(1); } }
+@keyframes m-chip { from { opacity: 0; transform: translateY(14px) scale(0.8); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-slide { animation: m-slide linear both; animation-timeline: view(inline); }
+    .m-hero-img { animation: m-hero linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .m-next-img { animation: m-next linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    .m-chips > * { animation: m-chip linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-scroll-cue::after, .m-nudge-x, .m-hint-hand { animation: none; }
+}
+/* process cards stack on top of each other as you scroll */
+.m-stack > li { position: sticky; top: calc(5rem + var(--i, 0) * 0.85rem); }
+@keyframes m-burst { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 0; } }
+.m-burst { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 2px; background: var(--color-brass); animation: m-burst 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }

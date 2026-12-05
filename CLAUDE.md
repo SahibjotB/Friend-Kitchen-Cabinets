@@ -64,7 +64,7 @@ Fonts: "Fraunces" (headings) + "Inter" (body/UI), both via next/font/google.
 - `npm run dev` to develop, `npm run build` to check a production build.
 - Add or replace photos: put files in `public/images/<category>/` and edit `src/data/projects.ts`. Nothing else needs to change.
 - Contact details live only in `src/data/company.ts`.
-- Organizer and floating-vanity images are 3D design concepts (`concept: true` in projects.ts, badged on the site). Re-render with `npm run dev` then open `/concept-render?scene=wall-unit|mudroom|office|vanity` (dev only). Replace them with real job photos when available.
+- All portfolio photos are real jobs (from the Drive "fkc" folder). The 3D concept scenes are no longer used on the site; re-render with `npm run dev` then open `/concept-render?scene=wall-unit|mudroom|office|vanity` (dev only). if a concept image is ever needed again.
 - `/design-ideas` is the "send photos, get free design ideas" offer. The form posts to `/api/quote` with `requestType=design-ideas`.
 - The quote form emails through Resend when `RESEND_API_KEY` and `QUOTE_TO_EMAIL` are set (see `.env.example`).
 - Keep the 3D scene procedural and light: no external HDRs or large textures. Test on a phone-sized viewport.

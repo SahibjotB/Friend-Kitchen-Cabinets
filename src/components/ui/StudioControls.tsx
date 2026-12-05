@@ -21,7 +21,7 @@ export default function StudioControls({
   config: StudioConfig;
   update: (p: Partial<StudioConfig>) => void;
   surprise: () => void;
-  quoteThis: () => void;
+  quoteThis: (e?: React.MouseEvent) => void;
 }) {
   const finishes: Record<Exclude<TabId, "style">, Finish[]> = { cabinets: CABINETS, island: ISLANDS, counter: COUNTERS, hardware: HARDWARE };
   return (

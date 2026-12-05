@@ -50,9 +50,9 @@ export default function DesignIdeas() {
 
         <figure className="depth depth-1">
           <div className="redraw relative aspect-[4/5] overflow-hidden rounded-2xl shadow-soft sm:aspect-[4/3] lg:aspect-[4/5]">
-            <Image src="/images/kitchens/white-shaker-kitchen-island.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover brightness-90 grayscale" />
+            <Image src="/images/kitchens/gray-granite-kitchen-3.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover brightness-90 grayscale" />
             <div className="redraw-after absolute inset-0">
-              <Image src="/images/kitchens/white-shaker-kitchen-island.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover" />
+              <Image src="/images/kitchens/gray-granite-kitchen-3.jpg" alt="" fill sizes="(min-width:1024px) 46vw, 92vw" className="object-cover" />
             </div>
             <span aria-hidden="true" className="redraw-scan absolute inset-y-0 w-0.5 bg-white shadow-[0_0_16px_3px_rgb(255_255_255/0.7)]" />
             <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-charcoal">Your photo</span>

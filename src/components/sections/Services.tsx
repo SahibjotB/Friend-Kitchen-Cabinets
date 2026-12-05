@@ -1,8 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { services } from "@/data/services";
-import { projects } from "@/data/projects";
 import SectionHeading from "@/components/ui/SectionHeading";
+
+/** One photo per service, chosen so the home page never shows the same photo twice. */
+export const SERVICE_PHOTO: Record<string, string> = {
+  kitchens: "/images/kitchens/gray-granite-kitchen-2.jpg",
+  vanities: "/images/vanities/navy-double-vanity.jpg",
+  closets: "/images/closets/raised-panel-wardrobe.jpg",
+  organizers: "/images/organizers/basement-wall-unit.jpg",
+};
 
 /** What we build: four photo cards in staggered columns that drift at different speeds as you scroll. */
 export default function Services() {
@@ -17,7 +24,7 @@ export default function Services() {
         />
         <ul className="mt-14 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s, i) => {
-            const img = (projects.find((p) => p.category === s.id && !p.concept) ?? projects.find((p) => p.category === s.id))?.cover;
+            const img = SERVICE_PHOTO[s.id];
             return (
               <li key={s.id} className={`depth ${i % 2 ? "depth-2 sm:mt-16" : "depth-1"}`}>
                 <Link href={`/portfolio?category=${s.id}`} className="group block">

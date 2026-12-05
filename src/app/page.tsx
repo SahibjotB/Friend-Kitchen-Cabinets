@@ -9,11 +9,14 @@ export default function Home() {
   return (
     <>
       <BuildStory />
-      <Services />
-      <Portfolio />
-      <DesignIdeas />
-      <Process />
-      <Quote />
+      {/* Phones get the builder only; the rest of the site lives on its own sheets (see the menu). */}
+      <div className="hidden lg:block">
+        <Services />
+        <Portfolio />
+        <DesignIdeas />
+        <Process />
+        <Quote />
+      </div>
     </>
   );
 }

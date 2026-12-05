@@ -23,7 +23,7 @@ export default function MobileCtaBar() {
         </svg>
         Call us
       </a>
-      <Link href="/#quote" className="flex min-h-12 items-center justify-center rounded-xl bg-brass font-semibold text-blueprint-900">
+      <Link href="/contact#get-quote" className="flex min-h-12 items-center justify-center rounded-xl bg-brass font-semibold text-blueprint-900">
         Free Quote
       </Link>
     </div>

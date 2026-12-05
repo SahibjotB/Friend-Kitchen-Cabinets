@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { detectTier, type Tier } from "@/lib/device";
 import { buttonClass } from "@/components/ui/Button";
@@ -55,6 +56,7 @@ export default function BuildStory() {
   // Server render assumes 3D (the landing must not jump); no-WebGL devices switch to the static story.
   const tier = useSyncExternalStore(noopSubscribe, detectTier, () => "low" as Tier);
   const section = useRef<HTMLElement>(null);
+  const router = useRouter();
   const bar = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const [chapter, setChapter] = useState(0);
@@ -238,12 +240,17 @@ export default function BuildStory() {
   }, []);
   const surprise = () =>
     update({ style: pick(STYLES).id, cabinets: pick(CABINETS).id, island: pick(ISLANDS).id, counter: pick(COUNTERS).id, hardware: pick(HARDWARE).id });
-  const quoteThis = () => {
+  const quoteThis = (e?: React.MouseEvent) => {
     const text = `My design from the studio: ${describe(config, room)}.`;
     try {
       sessionStorage.setItem("fkc-design", text);
     } catch {}
     window.dispatchEvent(new CustomEvent("fkc:design", { detail: text }));
+    // phones have no quote section on the home page: take the design to the contact sheet
+    if (e && window.matchMedia("(max-width: 1023px)").matches) {
+      e.preventDefault();
+      router.push("/contact#get-quote");
+    }
   };
   const specValue: Record<string, string> = {
     style: STYLES.find((st) => st.id === config.style)!.label,
@@ -295,15 +302,19 @@ export default function BuildStory() {
           >
             <Logo light />
           </Link>
+          <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toStudio}
             tabIndex={opened ? 0 : -1}
             className={`transition-[opacity,color,border-color] duration-500 ${gated ? "pointer-events-none opacity-0" : phase === "fly" ? "delay-500" : ""} bp-mono inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-blueprint-line/50 bg-blueprint-900/50 px-4 text-[0.7rem] uppercase text-white backdrop-blur hover:border-brass hover:text-brass`}
           >
-            Skip to builder
+            <span className="hidden min-[420px]:inline">Skip to builder</span>
+            <span className="min-[420px]:hidden">Skip</span>
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></svg>
           </button>
+          <MenuButton className={`lg:hidden ${gated ? "" : phase === "fly" ? "delay-500" : ""}`} />
+          </div>
         </div>
         <div inert={studio || gated} className={`pointer-events-none absolute inset-x-3 top-[5rem] flex items-center justify-between gap-3 px-3 transition-opacity sm:inset-x-6 sm:top-[6.25rem] sm:px-5 ${studio || gated ? "opacity-0 duration-300" : "delay-[450ms] duration-500"}`}>
           <div ref={switchRow}>
@@ -342,7 +353,10 @@ export default function BuildStory() {
                   <button type="button" onClick={toStudio} className={buttonClass("primary", "w-full px-3 sm:w-auto sm:px-6")}>
                     Make it yours ↓
                   </button>
-                  <Link href="/#quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6">
+                  <Link href="/#quote" className="hidden min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6 lg:inline-flex">
+                    Free quote
+                  </Link>
+                  <Link href="/contact#get-quote" className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-white ring-1 ring-white/40 sm:px-6 lg:hidden">
                     Free quote
                   </Link>
                 </div>
@@ -378,6 +392,9 @@ export default function BuildStory() {
             {/* phones: room switch + rotate hint over the room (the navbar is tucked away here) */}
             <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2 lg:hidden">
               <RoomSwitch room={room} onPick={switchRoom} compact />
+              <MenuButton />
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 top-[3.6rem] z-10 flex justify-center lg:hidden">
               <span key={flash} className="bp-mono hud-ping pointer-events-none flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blueprint-line/40 bg-blueprint-900/70 px-3 py-1.5 text-[0.6rem] uppercase text-blueprint-line backdrop-blur">
                 <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" /></svg>
                 {flash ? "Rebuilt" : "Swipe to rotate"}
@@ -452,6 +469,23 @@ export default function BuildStory() {
         ))}
       </ol>
     </section>
+  );
+}
+
+/** Phones: opens the full-width blueprint drawer (the navbar is tucked away during the story). */
+function MenuButton({ className = "" }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Open menu"
+      onClick={() => {
+        navigator.vibrate?.(6);
+        window.dispatchEvent(new Event("fkc:menu"));
+      }}
+      className={`pointer-events-auto grid size-11 shrink-0 place-items-center rounded-full border border-blueprint-line/50 bg-blueprint-900/60 text-white backdrop-blur transition-transform active:scale-90 ${className}`}
+    >
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+    </button>
   );
 }
 

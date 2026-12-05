@@ -8,7 +8,7 @@ export default function Quote() {
       {/* photo backdrop drifts slower than the page */}
       <div aria-hidden="true" className="absolute inset-0">
         <div className="parallax absolute inset-0">
-          <Image src="/images/kitchens/navy-white-two-tone-kitchen.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          <Image src="/images/kitchens/white-shaker-glass-kitchen-2.jpg" alt="" fill sizes="100vw" className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-blueprint-900/85" />
       </div>
