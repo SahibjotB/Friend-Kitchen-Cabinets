@@ -14,7 +14,7 @@ export default function Services() {
           title="Storage made for the way your family lives"
           intro="Every piece is custom-made for your space, so nothing is wasted and everything has a home."
         />
-        <ul className="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="reveal-group unfold-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s) => {
             const img = (projects.find((p) => p.category === s.id && !p.concept) ?? projects.find((p) => p.category === s.id))?.cover;
             return (

@@ -34,6 +34,8 @@ export default function Header() {
 
   return (
     <>
+      {/* Scroll "measuring tape": a brass rule that runs the length of the page */}
+      <div aria-hidden="true" className="scroll-tape pointer-events-none fixed inset-x-0 top-16 z-40 h-[3px]" />
       <header
         className={`sticky top-0 z-50 transition-colors ${
           scrolled || open

@@ -6,7 +6,7 @@ export default function Process() {
     <section id="process" aria-labelledby="process-title" className="bp-grid relative overflow-hidden py-16 sm:py-24">
       <div className="container-x">
         <SectionHeading light id="process-title" eyebrow="How it works" title="From first visit to final hinge in four steps" />
-        <ol className="reveal-group relative mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="reveal-group unfold-group relative mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {processSteps.map((s, i) => (
             <li key={s.title} className="relative border border-blueprint-line/40 bg-blueprint-900/40 p-6 backdrop-blur-[1px]">
               {/* drafting corner marks */}

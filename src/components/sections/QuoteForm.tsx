@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { categories } from "@/data/services";
 import { company } from "@/data/company";
 import { shrinkImage } from "@/lib/shrinkImage";
@@ -23,6 +23,23 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [files, setFiles] = useState<File[]>([]);
   const [fileNote, setFileNote] = useState("");
+  const msgRef = useRef<HTMLTextAreaElement>(null);
+
+  // "Quote this design" in the landing studio drops the chosen design into the message.
+  useEffect(() => {
+    if (ideas) return;
+    const fill = (text: string | null) => {
+      const el = msgRef.current;
+      if (!el || !text) return;
+      if (!el.value || el.value.startsWith("My design from the studio:")) el.value = text;
+    };
+    try {
+      fill(sessionStorage.getItem("fkc-design"));
+    } catch {}
+    const on = (e: Event) => fill((e as CustomEvent<string>).detail);
+    window.addEventListener("fkc:design", on);
+    return () => window.removeEventListener("fkc:design", on);
+  }, [ideas]);
 
   async function onFiles(list: FileList | null) {
     if (!list) return;
@@ -126,7 +143,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
         )}
         <div className="sm:col-span-2">
           <label htmlFor={id("msg")} className={labelCls}>Tell us about your project <span className="font-normal text-graphite">(optional)</span></label>
-          <textarea id={id("msg")} name="message" rows={4} className={`${field} py-3`} placeholder={ideas ? "What would you change? Colours, budget, what bugs you about the room now…" : "Room size, style you like, timeline…"} />
+          <textarea ref={msgRef} id={id("msg")} name="message" rows={4} className={`${field} py-3`} placeholder={ideas ? "What would you change? Colours, budget, what bugs you about the room now…" : "Room size, style you like, timeline…"} />
         </div>
         <div className="sm:col-span-2">
           <span className={labelCls}>

@@ -132,8 +132,8 @@
 .bp-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.08em; }
 
 /* Mobile drawer: slides in from the right, links follow one by one */
-.drawer-panel { transform: translateX(104%); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-.drawer-open .drawer-panel { transform: none; }
+.drawer-panel { transform: translateX(calc(100% + 80px)); visibility: hidden; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.55s; }
+.drawer-open .drawer-panel { transform: none; visibility: visible; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
 .drawer-scrim { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
 .drawer-open .drawer-scrim { opacity: 1; pointer-events: auto; }
 .drawer-item { opacity: 0; transform: translateX(2.5rem); transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -158,3 +158,59 @@
   to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
 .story-caption { animation: caption-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ── Landing design studio ───────────────────────────────────────────────── */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }
+  .panel-in > * { animation: hero-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .spec-in { animation: spec-in 0.6s steps(6, end) both; }
+  .hud-ping { animation: hud-ping 1.2s ease-out both; }
+  .sketch * { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: sketch-draw 1.8s cubic-bezier(0.6, 0, 0.3, 1) forwards; }
+  .sketch g:nth-of-type(2) * { animation-delay: 0.1s; }
+  .sketch g:nth-of-type(3) * { animation-delay: 0.2s; }
+  .sketch g:nth-of-type(4) * { animation-delay: 0.3s; }
+  .sketch g:nth-of-type(5) * { animation-delay: 0.4s; }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes spec-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hud-ping { 0% { box-shadow: 0 0 0 0 rgb(201 164 92 / 0.7); } 100% { box-shadow: 0 0 0 14px rgb(201 164 92 / 0); } }
+@keyframes sketch-draw { to { stroke-dashoffset: 0; } }
+
+/* ── Site-wide motion ────────────────────────────────────────────────────── */
+.scroll-tape {
+  background:
+    repeating-linear-gradient(90deg, rgb(13 39 66 / 0.25) 0 1px, transparent 1px 12px) bottom / 100% 2px no-repeat;
+}
+.scroll-tape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-brass), #e7c983);
+  transform-origin: left;
+  transform: scaleX(0);
+  box-shadow: 0 0 10px rgb(201 164 92 / 0.7);
+}
+.ticker-light { color: transparent; -webkit-text-stroke: 1.2px rgb(122 82 50 / 0.45); }
+.ticker-dark { color: transparent; -webkit-text-stroke: 1.2px rgb(127 178 229 / 0.55); }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-tape::after { animation: tape linear both; animation-timeline: scroll(root); }
+    .ticker { animation: ticker linear both; animation-timeline: view(); animation-range: cover; }
+    .ticker-rev { animation-name: ticker-rev; }
+    /* cards swing open like cabinet doors as they enter */
+    .unfold-group { perspective: 1200px; }
+    .unfold-group > * {
+      transform-origin: 50% 0%;
+      animation-name: unfold;
+    }
+  }
+}
+@keyframes tape { to { transform: scaleX(1); } }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-38%); } }
+@keyframes ticker-rev { from { transform: translateX(-38%); } to { transform: translateX(0); } }
+@keyframes unfold {
+  from { opacity: 0; transform: rotateX(-48deg) translateY(40px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
