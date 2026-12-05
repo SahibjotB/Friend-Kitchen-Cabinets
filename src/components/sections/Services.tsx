@@ -14,14 +14,16 @@ export default function Services() {
           title="Storage made for the way your family lives"
           intro="Every piece is custom-made for your space, so nothing is wasted and everything has a home."
         />
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="reveal-group mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s) => {
             const img = (projects.find((p) => p.category === s.id && !p.concept) ?? projects.find((p) => p.category === s.id))?.cover;
             return (
               <li key={s.id} className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-linen ring-1 ring-charcoal/5">
                 {img && (
                   <div className="relative aspect-[16/9] overflow-hidden sm:aspect-[4/3]">
-                    <Image src={img} alt="" fill sizes="(min-width:1024px) 22vw, (min-width:640px) 45vw, 92vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    <div className="parallax absolute inset-0">
+                      <Image src={img} alt="" fill sizes="(min-width:1024px) 22vw, (min-width:640px) 45vw, 92vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    </div>
                   </div>
                 )}
                 <div className="flex flex-1 flex-col p-4 sm:p-5">

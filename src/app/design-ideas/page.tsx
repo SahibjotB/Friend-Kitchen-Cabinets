@@ -58,7 +58,8 @@ export default function DesignIdeasPage() {
             </div>
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] shadow-soft">
-            <Image
+            <div className="parallax absolute inset-0">
+              <Image
               src="/images/kitchens/gray-granite-kitchen-2.jpg"
               alt="Gray kitchen with a granite island built by Friends Kitchen Cabinets"
               fill
@@ -66,14 +67,15 @@ export default function DesignIdeasPage() {
               sizes="(min-width:1024px) 45vw, 92vw"
               className="object-cover"
             />
+            </div>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="how" className="py-14 sm:py-20">
         <div className="container-x">
-          <h2 id="how" className="text-[2rem] font-semibold sm:text-[2.4rem]">How it works</h2>
-          <ol className="mt-8 grid gap-5 md:grid-cols-3">
+          <h2 id="how" className="reveal text-[2rem] font-semibold sm:text-[2.4rem]">How it works</h2>
+          <ol className="reveal-group mt-8 grid gap-5 md:grid-cols-3">
             {ideaSteps.map((s, i) => (
               <li key={s.title} className="rounded-[var(--radius-card)] bg-white p-6 shadow-soft">
                 <span aria-hidden="true" className="font-display text-5xl font-semibold text-oak">{String(i + 1).padStart(2, "0")}</span>
@@ -94,7 +96,7 @@ export default function DesignIdeasPage() {
             <h2 id="send-title" className="text-[2rem] font-semibold sm:text-[2.4rem]">Send your photos</h2>
             <p className="mt-3 text-lg text-graphite">Upload up to 6 photos here, or email as many as you like.</p>
 
-            <div className="mt-6 rounded-[var(--radius-card)] bg-linen p-5 ring-1 ring-charcoal/5">
+            <div className="reveal mt-6 rounded-[var(--radius-card)] bg-linen p-5 ring-1 ring-charcoal/5">
               <h3 className="font-sans text-lg font-semibold">Prefer email?</h3>
               <p className="mt-1 text-graphite">Attach your photos and send them to:</p>
               <a href={designIdeasMailto} className="mt-2 block break-all text-xl font-semibold text-walnut underline-offset-4 hover:underline">
@@ -113,14 +115,16 @@ export default function DesignIdeasPage() {
               ))}
             </ul>
           </div>
-          <QuoteForm variant="ideas" />
+          <div className="reveal">
+            <QuoteForm variant="ideas" />
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="faq" className="py-14 sm:py-20">
         <div className="container-x max-w-3xl">
           <h2 id="faq" className="text-[2rem] font-semibold sm:text-[2.4rem]">Questions</h2>
-          <div className="mt-6 divide-y divide-charcoal/10 rounded-[var(--radius-card)] bg-white shadow-soft">
+          <div className="reveal mt-6 divide-y divide-charcoal/10 rounded-[var(--radius-card)] bg-white shadow-soft">
             {faqs.map((f) => (
               <details key={f.q} className="group p-5 sm:p-6">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">

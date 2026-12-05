@@ -12,7 +12,7 @@ export default function SectionHeading({
   light?: boolean;
 }) {
   return (
-    <div className="max-w-2xl">
+    <div className="reveal max-w-2xl">
       <p className={`text-sm font-semibold uppercase tracking-[0.18em] ${light ? "text-brass" : "text-walnut"}`}>{eyebrow}</p>
       <h2 id={id} className={`mt-2 text-[2rem] font-semibold sm:text-[2.6rem] ${light ? "text-linen" : ""}`}>
         {title}

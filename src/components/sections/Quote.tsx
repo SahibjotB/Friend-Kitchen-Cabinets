@@ -13,7 +13,7 @@ export default function Quote() {
             title="Tell us about your space"
             intro="Share a few details and, if you like, some photos or a floor plan. We'll get back to you within one business day."
           />
-          <dl className="mt-8 space-y-5">
+          <dl className="reveal mt-8 space-y-5">
             <div>
               <dt className="text-sm font-semibold uppercase tracking-[0.14em] text-graphite">Call</dt>
               <dd><a href={company.phoneHref} className="text-2xl font-semibold text-charcoal hover:text-walnut">{company.phone}</a></dd>
@@ -43,7 +43,9 @@ export default function Quote() {
             </div>
           </dl>
         </div>
-        <QuoteForm />
+        <div className="reveal">
+          <QuoteForm />
+        </div>
       </div>
     </section>
   );

@@ -56,7 +56,7 @@ export default function PortfolioGrid({ limit, syncUrl = false }: { limit?: numb
           })}
         </div>
       </div>
-      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+      <ul className="reveal-group mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
         {list.map((p) => (
           <li key={p.slug}>
             <ProjectCard project={p} />

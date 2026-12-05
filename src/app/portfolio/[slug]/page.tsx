@@ -52,7 +52,9 @@ export default async function ProjectPage(props: PageProps<"/portfolio/[slug]">)
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {images.map((src, i) => (
             <div key={src} className={`relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] ${i === 0 && images.length % 2 === 1 ? "sm:col-span-2 sm:aspect-[16/9]" : ""}`}>
-              <Image src={src} alt={`${projectAlt(p)}, image ${i + 1}`} fill preload={i === 0} sizes="(min-width:640px) 90vw, 100vw" className="object-cover" />
+              <div className="parallax absolute inset-0">
+                <Image src={src} alt={`${projectAlt(p)}, image ${i + 1}`} fill preload={i === 0} sizes="(min-width:640px) 90vw, 100vw" className="object-cover" />
+              </div>
             </div>
           ))}
         </div>

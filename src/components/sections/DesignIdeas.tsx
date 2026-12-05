@@ -29,7 +29,7 @@ export default function DesignIdeas() {
             Not sure what you want yet? Send a picture of your space and we&apos;ll send back a few design ideas
             showing what it could look like. Free, and no obligation.
           </p>
-          <ol className="mt-7 space-y-4">
+          <ol className="reveal-group mt-7 space-y-4">
             {ideaSteps.map((s, i) => (
               <li key={s.title} className="flex gap-4">
                 <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-oak font-semibold text-white">
@@ -42,7 +42,7 @@ export default function DesignIdeas() {
               </li>
             ))}
           </ol>
-          <div className="mt-8 grid gap-3 sm:flex">
+          <div className="reveal mt-8 grid gap-3 sm:flex">
             <Link href="/design-ideas#send" className={buttonClass("primary", "w-full sm:w-auto")}>
               Upload Room Photos
             </Link>
@@ -55,10 +55,12 @@ export default function DesignIdeas() {
           </p>
         </div>
 
-        <figure>
+        <figure className="reveal">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <div className="relative col-span-3 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] ring-1 ring-white/10">
-              <Image src="/images/kitchens/gray-granite-kitchen-1.jpg" alt="" fill sizes="(min-width:1024px) 40vw, 92vw" className="object-cover" />
+              <div className="parallax absolute inset-0">
+                <Image src="/images/kitchens/gray-granite-kitchen-1.jpg" alt="" fill sizes="(min-width:1024px) 40vw, 92vw" className="object-cover" />
+              </div>
               <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-charcoal">Gray + granite</span>
             </div>
             {styleSamples.map((s) => (

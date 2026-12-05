@@ -8,13 +8,15 @@ export default function ProjectCard({ project }: { project: Project }) {
   return (
     <Link href={`/portfolio/${project.slug}`} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft">
       <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
+        <div className="parallax absolute inset-0">
+          <Image
           src={project.cover}
           alt={projectAlt(project)}
           fill
           sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
+        </div>
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-charcoal">{label}</span>
         {project.concept && <span className="absolute right-3 top-3 rounded-full bg-charcoal/85 px-3 py-1 text-xs font-semibold text-white">Design concept</span>}
       </div>

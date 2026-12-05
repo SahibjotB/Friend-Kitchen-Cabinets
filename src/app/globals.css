@@ -61,3 +61,50 @@
 .hotspot-ring { animation: pulse-ring 1.8s ease-out infinite; }
 
 .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+/*
+ * Scroll animations. Pure CSS scroll-driven animations: no JavaScript, so no
+ * cost on phones. Browsers without support (or visitors who prefer reduced
+ * motion) simply see the content without movement.
+ *   .reveal          fade + rise as the element enters the screen
+ *   .reveal-group    same, applied to each direct child in turn (stagger)
+ *   .parallax        image drifts slower than the page inside its frame
+ *   .parallax-slow   whole block drifts gently (decorative panels)
+ */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(2.5rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes parallax-shift {
+  from { transform: translateY(-7%) scale(1.14); }
+  to { transform: translateY(7%) scale(1.14); }
+}
+@keyframes parallax-drift {
+  from { transform: translateY(3rem); }
+  to { transform: translateY(-3rem); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .reveal-group > * {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .reveal-group > *:nth-child(2) { animation-range: entry 8% entry 78%; }
+    .reveal-group > *:nth-child(3) { animation-range: entry 16% entry 86%; }
+    .reveal-group > *:nth-child(4) { animation-range: entry 24% entry 94%; }
+    .reveal-group > *:nth-child(n + 5) { animation-range: entry 30% cover 40%; }
+
+    .parallax {
+      animation: parallax-shift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .parallax-slow {
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}

@@ -6,7 +6,7 @@ export default function Process() {
     <section id="process" aria-labelledby="process-title" className="bg-sage-50 py-16 sm:py-24">
       <div className="container-x">
         <SectionHeading id="process-title" eyebrow="How it works" title="From first visit to final hinge in four steps" />
-        <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="reveal-group mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {processSteps.map((s, i) => (
             <li key={s.title} className="relative rounded-[var(--radius-card)] bg-white p-6 shadow-soft">
               <span className="font-display text-5xl font-semibold text-oak" aria-hidden="true">
