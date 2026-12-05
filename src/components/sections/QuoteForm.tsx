@@ -81,7 +81,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
 
   if (status.kind === "sent") {
     return (
-      <div role="status" className="rounded-[var(--radius-card)] bg-white p-8 shadow-soft">
+      <div role="status" className="rounded-[var(--radius-card)] bg-white p-8 text-charcoal shadow-soft">
         <h3 className="text-2xl font-semibold">{ideas ? "Thank you! We got your photos." : "Thank you! We got your request."}</h3>
         <p className="mt-2 text-graphite">
           {ideas
@@ -97,7 +97,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[var(--radius-card)] bg-white p-5 shadow-soft sm:p-8" noValidate={false}>
+    <form onSubmit={onSubmit} className="rounded-[var(--radius-card)] bg-white p-5 text-charcoal shadow-soft sm:p-8" noValidate={false}>
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor={id("name")} className={labelCls}>Your name</label>

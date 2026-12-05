@@ -43,9 +43,9 @@ export default function Header() {
       <header
         inert={hidden}
         className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-[background-color,transform] duration-500 ease-out ${hidden ? "-translate-y-full" : ""} ${
-          scrolled || open
-            ? "bg-linen/95 shadow-[0_1px_0_rgb(34_38_42/0.08)] backdrop-blur"
-            : "bg-linen"
+          scrolled || open || !home
+            ? "border-b border-blueprint-line/20 bg-blueprint-900/85 backdrop-blur-md"
+            : "border-b border-transparent bg-blueprint-900/40 backdrop-blur-sm"
         }`}
       >
         <div className="container-x flex h-16 items-center justify-between gap-4 md:h-18">
@@ -54,10 +54,10 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-7 text-[0.98rem] font-medium text-graphite">
+            <ul className="flex items-center gap-7 text-[0.98rem] font-medium text-blueprint-line">
               {nav.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="hover:text-charcoal">
+                  <Link href={n.href} className="transition-colors hover:text-white">
                     {n.label}
                   </Link>
                 </li>
@@ -68,13 +68,13 @@ export default function Header() {
           <div className="hidden items-center gap-4 lg:flex">
             <a
               href={company.phoneHref}
-              className="font-semibold text-charcoal hover:text-walnut"
+              className="font-semibold text-white hover:text-brass"
             >
               {company.phone}
             </a>
             <Link
               href="/#quote"
-              className={buttonClass("primary", "min-h-11 px-5")}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brass px-5 font-semibold text-blueprint-900 transition-colors hover:bg-[#e2c07a]"
             >
               Get a Free Quote
             </Link>
@@ -82,7 +82,7 @@ export default function Header() {
 
           <button
             type="button"
-            className="-mr-2 grid size-12 place-items-center rounded-lg lg:hidden"
+            className="-mr-2 grid size-12 place-items-center rounded-lg text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}

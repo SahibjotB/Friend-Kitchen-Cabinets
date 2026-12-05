@@ -1,24 +1,27 @@
 import { processSteps } from "@/data/services";
-import SectionHeading from "@/components/ui/SectionHeading";
+import SheetHead from "@/components/sheet/SheetHead";
 
+/** How it works: a timeline whose brass line draws down the page as you scroll, lighting each step. */
 export default function Process() {
   return (
-    <section id="process" aria-labelledby="process-title" className="bp-grid relative overflow-hidden py-16 sm:py-24">
+    <section id="process" aria-labelledby="process-title" className="bp-grid relative py-20 text-white sm:py-28">
       <div className="container-x">
-        <SectionHeading light id="process-title" eyebrow="How it works" title="From first visit to final hinge in four steps" />
-        <ol className="reveal-group unfold-group relative mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <SheetHead no={4} label="How it works" id="process-title" dim="4 steps" title="From first visit to final hinge." />
+        <ol className="timeline relative mx-auto mt-14 max-w-4xl">
+          <span aria-hidden="true" className="absolute bottom-0 left-[1.2rem] top-0 w-px bg-blueprint-line/25 md:left-1/2" />
+          <span aria-hidden="true" className="timeline-fill absolute bottom-0 left-[1.2rem] top-0 w-0.5 -translate-x-[0.5px] bg-brass shadow-[0_0_12px_rgb(201_164_92/0.7)] md:left-1/2" />
           {processSteps.map((s, i) => (
-            <li key={s.title} className="relative border border-blueprint-line/40 bg-blueprint-900/40 p-6 backdrop-blur-[1px]">
-              {/* drafting corner marks */}
-              <span aria-hidden="true" className="absolute -left-px -top-px size-3 border-l-2 border-t-2 border-brass" />
-              <span aria-hidden="true" className="absolute -bottom-px -right-px size-3 border-b-2 border-r-2 border-brass" />
-              <p className="bp-mono text-[0.7rem] uppercase text-blueprint-line" aria-hidden="true">
-                Step {String(i + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}
-              </p>
-              <span className="mt-1 block font-display text-5xl font-semibold text-brass" aria-hidden="true">
+            <li key={s.title} className={`timeline-step relative pb-12 pl-16 last:pb-0 md:w-1/2 md:pl-0 ${i % 2 ? "md:ml-auto md:pl-14" : "md:pr-14 md:text-right"}`}>
+              <span
+                aria-hidden="true"
+                className={`timeline-node bp-mono absolute left-0 top-0 grid size-[2.4rem] place-items-center rounded-full border border-blueprint-line/60 bg-blueprint text-xs text-blueprint-line ${i % 2 ? "md:-left-[1.2rem]" : "md:-right-[1.2rem] md:left-auto"}`}
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-3 font-sans text-xl font-semibold text-white">
+              <p aria-hidden="true" className="bp-mono text-[0.65rem] uppercase text-blueprint-line">
+                Step {String(i + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}
+              </p>
+              <h3 className="mt-1 text-2xl font-semibold text-white sm:text-[1.9rem]">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </h3>

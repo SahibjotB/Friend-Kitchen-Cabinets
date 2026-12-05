@@ -181,7 +181,7 @@
 /* ── Site-wide motion ────────────────────────────────────────────────────── */
 .scroll-tape {
   background:
-    repeating-linear-gradient(90deg, rgb(13 39 66 / 0.25) 0 1px, transparent 1px 12px) bottom / 100% 2px no-repeat;
+    repeating-linear-gradient(90deg, rgb(127 178 229 / 0.35) 0 1px, transparent 1px 12px) bottom / 100% 2px no-repeat;
 }
 .scroll-tape::after {
   content: "";
@@ -232,4 +232,32 @@
 @media (prefers-reduced-motion: reduce) {
   .gate-in, .gate-nudge { animation: none; }
   .gate-card, .logo-fly { transition-duration: 0.01s; }
+}
+
+/* ── Blueprint sheets (home sections after the story) ─────────────────────── */
+@keyframes develop { from { opacity: 1; } to { opacity: 0; } }
+@keyframes redraw-clip { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes redraw-scan { from { left: 0%; opacity: 1; } 95% { opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes fill-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes node-on {
+  from { background-color: var(--color-blueprint); color: var(--color-blueprint-line); border-color: rgb(127 178 229 / 0.6); }
+  to { background-color: var(--color-brass); color: var(--color-blueprint-900); border-color: var(--color-brass); box-shadow: 0 0 0 6px rgb(201 164 92 / 0.18); }
+}
+@keyframes hscroll { to { transform: translateX(calc(-100% + 100vw)); } }
+.develop { opacity: 0; }
+.redraw-scan { display: none; }
+.hscroll-track { overflow-x: auto; scroll-snap-type: x mandatory; }
+.timeline-fill { transform-origin: top; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .develop { opacity: 1; animation: develop linear both; animation-timeline: view(); animation-range: entry 40% cover 55%; }
+    .redraw { view-timeline-name: --redraw; }
+    .redraw-after { animation: redraw-clip linear both; animation-timeline: --redraw; animation-range: cover 25% cover 65%; }
+    .redraw-scan { display: block; animation: redraw-scan linear both; animation-timeline: --redraw; animation-range: cover 25% cover 65%; }
+    .timeline-fill { animation: fill-y linear both; animation-timeline: view(); animation-range: entry 60% cover 75%; }
+    .timeline-node { animation: node-on linear both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
+    .hscroll { height: 340svh; view-timeline-name: --hs; }
+    .hscroll-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .hscroll-track { overflow: visible; scroll-snap-type: none; width: max-content; animation: hscroll linear both; animation-timeline: --hs; animation-range: contain 5% contain 95%; }
+  }
 }
