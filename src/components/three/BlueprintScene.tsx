@@ -236,7 +236,7 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
   const scan = useMemo(() => {
     const m = new THREE.MeshBasicMaterial({ color: "#7fc4ff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 3.2), m);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 3.2), new THREE.MeshBasicMaterial({ color: "#7fc4ff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 3.2), new THREE.MeshBasicMaterial({ color: "#7fc4ff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     const g = new THREE.Group();
     g.add(mesh, glow);
     return { g, m, gm: glow.material as THREE.MeshBasicMaterial };
@@ -306,14 +306,14 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
     tmpCol.copy(WARM).lerp(BP, bp);
     (scene.background as THREE.Color).copy(tmpCol);
     if (scene.fog) (scene.fog as THREE.Fog).color.copy(tmpCol);
-    (grid.material as THREE.LineBasicMaterial).opacity = 0.5 * bp;
+    (grid.material as THREE.LineBasicMaterial).opacity = 0.3 * bp;
     grid.visible = bp > 0.01;
     if (hemi.current) hemi.current.intensity = 0.7 + 0.9 * (1 - bp);
     if (sun.current) sun.current.intensity = 1.4 + 1.2 * (1 - bp);
     if (light.current) light.current.intensity = 2.2 * (1 - bp);
 
     // room shell
-    const shellSolid = smooth(range(P, 0.14, 0.22)) * (1 - 0.75 * smooth(range(P, 0.44, 0.52))) + 0.75 * smooth(range(P, 0.86, 0.96));
+    const shellSolid = smooth(range(P, 0.14, 0.22)) * (1 - smooth(range(P, 0.42, 0.5))) + smooth(range(P, 0.84, 0.95));
     shell.wallMat.opacity = Math.min(1, shellSolid) * 0.95;
     shell.floorMat.opacity = Math.min(1, shellSolid);
     shell.g.visible = shellSolid > 0.01;
@@ -370,8 +370,8 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
     // laser scan during design
     const sc = range(P, PHASES.design[0], PHASES.design[1]);
     const scanOn = Math.sin(Math.PI * sc);
-    scan.m.opacity = scanOn * 0.95;
-    scan.gm.opacity = scanOn * 0.18;
+    scan.m.opacity = scanOn * 0.8;
+    scan.gm.opacity = scanOn * 0.1;
     scan.g.position.set(-2.6 + sc * 5.2, 1.35, 0.6);
     scan.g.visible = scanOn > 0.01;
 
@@ -390,7 +390,7 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
       const start = PHASES.build[0] + it.order * (PHASES.build[1] - PHASES.build[0] - 0.05);
       const t = range(P, start, start + 0.05);
       const k = easeOutBack(t);
-      it.outer.position.set(it.base[0] + it.from[0] * (1 - k), it.base[1] + it.from[1] * (1 - k), it.base[2] + it.from[2] * (1 - k));
+      it.outer.position.set(it.from[0] * (1 - k), it.from[1] * (1 - k), it.from[2] * (1 - k));
       it.outer.rotation.set((1 - k) * (rand(i, 11) - 0.5) * 0.8, (1 - k) * (rand(i, 12) - 0.5) * 0.8, 0);
       it.inner.visible = t > 0;
       const p = range(now, it.popAt, it.popAt + POP);
@@ -406,7 +406,8 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
       }
       const flash = p > 0 && p < 1 ? 1 - p : 0;
       const landing = t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0;
-      const storyLine = draw > 0 ? bp * (1 - 0.65 * smooth(range(t, 0, 0.5))) : 0;
+      // only the cabinet boxes are drafted (not every door), and each outline fades once its piece lands
+      const storyLine = draw > 0 && !it.front ? bp * 0.85 * (1 - smooth(range(t, 0.3, 1))) : 0;
       it.lmat.opacity = Math.max(storyLine, flash);
       it.lmat.color.copy(LINE).lerp(WHITE, Math.max(landing, flash));
       it.line.visible = it.lmat.opacity > 0.01;
@@ -457,7 +458,7 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
       else {
         // desktops: controls sit on the left, so slide the kitchen right
         rightV.copy(tmpV).cross(THREE.Object3D.DEFAULT_UP).normalize();
-        bTgt.addScaledVector(rightV, 1.1 * k);
+        bTgt.addScaledVector(rightV, 1.45 * k);
       }
       bPos.copy(bTgt).add(tmpV);
       camPos.lerp(bPos, B);
@@ -486,7 +487,7 @@ function Story({ progress, portrait, config, yaw, onReady }: StoryProps) {
         </group>
       ))}
       {items.map((it, i) => (
-        <primitive key={`n${i}`} object={it.outer} />
+        <primitive key={`n${i}`} object={it.root} />
       ))}
       <primitive object={pendants.g} />
       <primitive object={sweep.beam} />

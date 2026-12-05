@@ -177,7 +177,8 @@ export function createLibrary() {
 /* ── Items ──────────────────────────────────────────────────────────────── */
 type Applied = { mat: string; style: StyleId | ""; hw: string };
 export type Item = {
-  outer: THREE.Group;
+  root: THREE.Group; // sits at the piece's final position; holds the drafted outline
+  outer: THREE.Group; // flies in relative to root
   inner: THREE.Group;
   line: THREE.LineSegments;
   lmat: THREE.LineDashedMaterial;
@@ -258,23 +259,27 @@ export function createItems(lib: Library): Item[] {
   const { fronts, bodies } = layout();
   const out: Item[] = [];
   bodies.forEach((d) => {
+    const root = new THREE.Group();
+    root.position.set(...d.p);
     const outer = new THREE.Group();
-    outer.position.set(...d.p);
     const inner = new THREE.Group();
     const mesh = new THREE.Mesh(unitBox, d.fixed ? lib.fixed[d.fixed] : lib.fixed.upper);
     mesh.scale.set(...d.s);
     inner.add(mesh);
     const { line, lmat } = lineFor(d.s);
-    outer.add(inner, line);
-    out.push({ outer, inner, line, lmat, base: d.p, from: d.from, order: d.order, x: d.p[0], cat: d.fixed ? null : d.cat, bodyMesh: mesh, applied: { mat: "", style: "", hw: "" }, popAt: -10 });
+    outer.add(inner);
+    root.add(outer, line);
+    out.push({ root, outer, inner, line, lmat, base: d.p, from: d.from, order: d.order, x: d.p[0], cat: d.fixed ? null : d.cat, bodyMesh: mesh, applied: { mat: "", style: "", hw: "" }, popAt: -10 });
   });
   fronts.forEach((d) => {
+    const root = new THREE.Group();
+    root.position.set(...d.p);
     const outer = new THREE.Group();
-    outer.position.set(...d.p);
     const { inner, front } = buildFront(d, lib.fixed.upper);
     const { line, lmat } = lineFor([d.w, d.h, 0.03], 0.015);
-    outer.add(inner, line);
-    out.push({ outer, inner, line, lmat, base: d.p, from: d.from, order: d.order, x: d.p[0] + 0.001, cat: d.cat, front, applied: { mat: "", style: "", hw: "" }, popAt: -10 });
+    outer.add(inner);
+    root.add(outer, line);
+    out.push({ root, outer, inner, line, lmat, base: d.p, from: d.from, order: d.order, x: d.p[0] + 0.001, cat: d.cat, front, applied: { mat: "", style: "", hw: "" }, popAt: -10 });
   });
   return out;
 }

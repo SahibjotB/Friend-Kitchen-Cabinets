@@ -242,7 +242,7 @@ export default function BuildStory() {
         <div
           inert={!studio}
           aria-hidden={!studio}
-          className={`studio-panel absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-blueprint-900/88 px-5 pb-[5.25rem] pt-4 text-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md md:pb-6 lg:inset-y-0 lg:left-0 lg:right-auto lg:flex lg:w-[min(34rem,42vw)] lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:bg-gradient-to-r lg:from-blueprint-900/95 lg:via-blueprint-900/90 lg:via-75% lg:to-blueprint-900/0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-16 lg:shadow-none lg:backdrop-blur-none ${
+          className={`studio-panel absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-blueprint-900/88 px-5 pb-[5.25rem] pt-4 text-white shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md md:pb-6 lg:inset-y-0 lg:left-0 lg:right-auto lg:flex lg:w-[calc(max(2rem,(100vw-80rem)/2+2rem)+32rem)] lg:max-w-[50vw] lg:flex-col lg:overflow-y-auto lg:justify-center lg:rounded-none lg:bg-transparent lg:bg-gradient-to-r lg:from-blueprint-900/95 lg:via-blueprint-900/92 lg:via-88% lg:to-blueprint-900/0 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12 lg:shadow-none lg:backdrop-blur-none ${
             studio ? "is-open" : ""
           }`}
         >
