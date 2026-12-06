@@ -24,6 +24,16 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
   const [files, setFiles] = useState<File[]>([]);
   const [fileNote, setFileNote] = useState("");
   const msgRef = useRef<HTMLTextAreaElement>(null);
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  const [thumbs, setThumbs] = useState<string[]>([]);
+
+  // small previews of the picked photos
+  useEffect(() => {
+    const urls = files.filter((f) => f.type.startsWith("image/")).map((f) => URL.createObjectURL(f));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setThumbs(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
 
   // "Quote this design" in the landing studio drops the chosen design into the message.
   // On phones, the style picker on the design ideas sheet does the same for that form.
@@ -33,6 +43,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
       const el = msgRef.current;
       if (!el || !text) return;
       if (!el.value || el.value.startsWith("My design")) el.value = text;
+      if (moreRef.current) moreRef.current.open = true;
     };
     try {
       fill(sessionStorage.getItem(key));
@@ -61,8 +72,17 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    const has = (k: string) => String(data.get(k) ?? "").trim() !== "";
     if (ideas && files.length === 0) {
-      setStatus({ kind: "error", message: "Please add at least one photo of your room." });
+      setStatus({ kind: "error", message: "Add a photo of your room first." });
+      return;
+    }
+    if (ideas && !has("email")) {
+      setStatus({ kind: "error", message: "Add your email so we can send the ideas back." });
+      return;
+    }
+    if (!ideas && !has("phone") && !has("email")) {
+      setStatus({ kind: "error", message: "Add a phone number or an email so we can reach you." });
       return;
     }
     data.delete("files");
@@ -97,75 +117,137 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
     );
   }
 
-  return (
-    <form onSubmit={onSubmit} className="rounded-[var(--radius-card)] bg-white p-5 text-charcoal shadow-soft sm:p-8" noValidate={false}>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor={id("name")} className={labelCls}>Your name</label>
-          <input id={id("name")} name="name" required autoComplete="name" className={field} />
-        </div>
-        <div>
-          <label htmlFor={id("phone")} className={labelCls}>Phone {ideas && <span className="font-normal text-graphite">(optional)</span>}</label>
-          <input id={id("phone")} name="phone" type="tel" inputMode="tel" autoComplete="tel" required={!ideas} className={field} placeholder="289-555-0123" />
-        </div>
-        <div>
-          <label htmlFor={id("email")} className={labelCls}>Email</label>
-          <input id={id("email")} name="email" type="email" inputMode="email" autoComplete="email" required className={field} />
-        </div>
-        <div>
-          <label htmlFor={id("type")} className={labelCls}>{ideas ? "Which room?" : "Project type"}</label>
-          <select id={id("type")} name="projectType" required defaultValue="" className={field}>
-            <option value="" disabled>Choose one</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.label}>{c.label}</option>
-            ))}
-            <option value="Other">Other / not sure</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor={id("city")} className={labelCls}>City</label>
-          <input id={id("city")} name="city" list={id("cities")} autoComplete="address-level2" className={field} placeholder="e.g. Brampton" />
-          <datalist id={id("cities")}>
-            {company.serviceArea.map((c) => <option key={c} value={c} />)}
-          </datalist>
-        </div>
-        {ideas && (
-          <fieldset className="sm:col-span-2">
-            <legend className={labelCls}>Styles you like <span className="font-normal text-graphite">(pick any)</span></legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {STYLES.map((st) => (
-                <label key={st} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-linen px-4 text-[0.95rem] ring-1 ring-charcoal/15 has-[:checked]:bg-oak has-[:checked]:text-white has-[:checked]:ring-oak">
-                  <input type="checkbox" name="styles" value={st} className="sr-only" />
-                  {st}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <div className="sm:col-span-2">
-          <label htmlFor={id("msg")} className={labelCls}>Tell us about your project <span className="font-normal text-graphite">(optional)</span></label>
-          <textarea ref={msgRef} id={id("msg")} name="message" rows={4} className={`${field} py-3`} placeholder={ideas ? "What would you change? Colours, budget, what bugs you about the room now…" : "Room size, style you like, timeline…"} />
-        </div>
-        <div className="sm:col-span-2">
-          <span className={labelCls}>
-            {ideas ? "Photos of your room" : "Photos or blueprints"}{" "}
-            <span className="font-normal text-graphite">({ideas ? "1 to" : "optional, up to"} {MAX_FILES})</span>
-          </span>
-          <label htmlFor={id("files")} className="mt-1.5 flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-charcoal/20 bg-linen px-4 py-5 text-center hover:border-oak">
-            <svg viewBox="0 0 24 24" className="size-7 text-oak" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5" /></svg>
-            <span className="font-semibold">{ideas ? "Tap to add photos" : "Tap to add photos or a PDF"}</span>
-            <span className="text-sm text-graphite">{ideas ? "JPG, PNG or HEIC" : "JPG, PNG, HEIC or PDF"}</span>
+  const optional = <span className="font-normal text-graphite">(optional)</span>;
+
+  const photoPicker = (
+    <div>
+      <span className={labelCls}>
+        {ideas ? "A photo of your room" : "Photos or a floor plan"} {!ideas && optional}
+      </span>
+      <label
+        htmlFor={id("files")}
+        className={`mt-1.5 flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed bg-linen px-4 transition-colors hover:border-oak ${ideas ? "min-h-28 border-oak/50 py-5" : "min-h-16 border-charcoal/20 py-3"}`}
+      >
+        <span className={`grid shrink-0 place-items-center rounded-full bg-oak text-white ${ideas ? "size-12" : "size-10"}`}>
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5" /></svg>
+        </span>
+        <span className="text-left">
+          <span className="block font-semibold">{files.length ? "Add or change photos" : ideas ? "Take or choose a photo" : "Add photos"}</span>
+          <span className="block text-sm text-graphite">Up to {MAX_FILES}. Straight from your phone is fine.</span>
+        </span>
+      </label>
+      <input id={id("files")} name="files" type="file" multiple accept={ideas ? "image/*" : "image/*,.pdf,application/pdf"} className="sr-only" onChange={(e) => onFiles(e.target.files)} />
+      {thumbs.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label="Photos ready to send">
+          {thumbs.map((u) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <li key={u}><img src={u} alt="" className="size-16 rounded-lg object-cover ring-1 ring-charcoal/10" /></li>
+          ))}
+        </ul>
+      )}
+      {(files.length > 0 || fileNote) && (
+        <p className="mt-2 text-sm text-graphite" aria-live="polite">
+          {files.length > 0 && `${files.length} file${files.length > 1 ? "s" : ""} ready. `}
+          {fileNote}
+        </p>
+      )}
+    </div>
+  );
+
+  const roomChips = (
+    <fieldset>
+      <legend className={labelCls}>{ideas ? "Which room?" : "What are we building?"} {optional}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {[...categories.map((c) => c.label), "Something else"].map((c) => (
+          <label key={c} className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-linen px-4 text-[0.95rem] ring-1 ring-charcoal/15 transition-colors has-[:checked]:bg-oak has-[:checked]:text-white has-[:checked]:ring-oak">
+            <input type="radio" name="projectType" value={c} className="sr-only" />
+            {c}
           </label>
-          <input id={id("files")} name="files" type="file" multiple accept={ideas ? "image/*" : "image/*,.pdf,application/pdf"} className="sr-only" onChange={(e) => onFiles(e.target.files)} />
-          {(files.length > 0 || fileNote) && (
-            <p className="mt-2 text-sm text-graphite" aria-live="polite">
-              {files.length > 0 && `${files.length} file${files.length > 1 ? "s" : ""} ready: ${files.map((f) => f.name).join(", ")}. `}
-              {fileNote}
-            </p>
-          )}
-        </div>
-        {/* honeypot for bots */}
+        ))}
+      </div>
+    </fieldset>
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="rounded-[var(--radius-card)] bg-white p-5 text-charcoal shadow-soft sm:p-8">
+      <p className="bp-mono inline-flex items-center gap-2 rounded-full bg-linen px-3 py-1 text-[0.62rem] uppercase text-walnut">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-oak" /> Takes about 30 seconds
+      </p>
+      <div className="mt-4 grid gap-5">
+        {ideas ? (
+          <>
+            {photoPicker}
+            <div>
+              <label htmlFor={id("email")} className={labelCls}>Your email</label>
+              <p className="text-sm text-graphite">We&apos;ll send your design ideas here.</p>
+              <input id={id("email")} name="email" type="email" inputMode="email" autoComplete="email" className={field} placeholder="you@example.com" />
+            </div>
+            <div>
+              <label htmlFor={id("name")} className={labelCls}>Your name {optional}</label>
+              <input id={id("name")} name="name" autoComplete="name" className={field} />
+            </div>
+            {roomChips}
+          </>
+        ) : (
+          <>
+            <div>
+              <label htmlFor={id("name")} className={labelCls}>Your name {optional}</label>
+              <input id={id("name")} name="name" autoComplete="name" className={field} />
+            </div>
+            <div>
+              <span className={labelCls}>How can we reach you?</span>
+              <p className="text-sm text-graphite">A phone number or an email. One is enough.</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input id={id("phone")} name="phone" type="tel" inputMode="tel" autoComplete="tel" aria-label="Phone" className={field} placeholder="Phone" />
+                <input id={id("email")} name="email" type="email" inputMode="email" autoComplete="email" aria-label="Email" className={field} placeholder="Email" />
+              </div>
+            </div>
+            {roomChips}
+            {photoPicker}
+          </>
+        )}
+
+        <details ref={moreRef} className="group rounded-xl bg-linen/70 ring-1 ring-charcoal/10">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
+            Add more details {optional}
+            <span aria-hidden="true" className="text-xl text-oak transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="grid gap-4 px-4 pb-4">
+            {ideas && (
+              <div>
+                <label htmlFor={id("phone")} className={labelCls}>Phone</label>
+                <input id={id("phone")} name="phone" type="tel" inputMode="tel" autoComplete="tel" className={field} />
+              </div>
+            )}
+            <div>
+              <label htmlFor={id("city")} className={labelCls}>City</label>
+              <input id={id("city")} name="city" list={id("cities")} autoComplete="address-level2" className={field} placeholder="e.g. Brampton" />
+              <datalist id={id("cities")}>
+                {company.serviceArea.map((c) => <option key={c} value={c} />)}
+              </datalist>
+            </div>
+            {ideas && (
+              <fieldset>
+                <legend className={labelCls}>Styles you like</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {STYLES.map((st) => (
+                    <label key={st} className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-4 text-[0.95rem] ring-1 ring-charcoal/15 has-[:checked]:bg-oak has-[:checked]:text-white has-[:checked]:ring-oak">
+                      <input type="checkbox" name="styles" value={st} className="sr-only" />
+                      {st}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <div>
+              <label htmlFor={id("msg")} className={labelCls}>Anything else?</label>
+              <textarea ref={msgRef} id={id("msg")} name="message" rows={3} className={`${field} py-3`} placeholder={ideas ? "Colours you like, budget, what bugs you about the room now…" : "Room size, style you like, timeline…"} />
+            </div>
+          </div>
+        </details>
+
         <input type="hidden" name="requestType" value={ideas ? "design-ideas" : "quote"} />
+        {/* honeypot for bots */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>Company website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
@@ -173,8 +255,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
 
       {status.kind === "error" && (
         <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-[0.95rem] text-red-800">
-          {status.message} You can also call <a className="font-semibold underline" href={company.phoneHref}>{company.phone}</a> or email{" "}
-          <a className="font-semibold underline" href={`mailto:${company.email}`}>{company.email}</a>.
+          {status.message} You can also call <a className="font-semibold underline" href={company.phoneHref}>{company.phone}</a>.
         </p>
       )}
 
@@ -183,7 +264,7 @@ export default function QuoteForm({ variant = "quote" }: { variant?: Variant }) 
         disabled={status.kind === "sending"}
         className="mt-6 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-oak px-6 text-lg font-semibold text-white shadow-soft transition-colors hover:bg-walnut disabled:opacity-60"
       >
-        {status.kind === "sending" ? "Sending…" : ideas ? "Send My Photos" : "Get My Free Quote"}
+        {status.kind === "sending" ? "Sending…" : ideas ? "Send My Photo" : "Get My Free Quote"}
       </button>
       <p className="mt-3 text-center text-sm text-graphite">
         {ideas ? "Free, no obligation. We only use your photos to design for you." : "No obligation. We reply within one business day."}
