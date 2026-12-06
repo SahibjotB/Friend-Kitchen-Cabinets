@@ -1,3 +1,4 @@
+import Reviews from "./Reviews";
 import QuoteForm from "@/components/sections/QuoteForm";
 import { company, fullAddress } from "@/data/company";
 import { ChapterHero, Hotspots, NextChapter, SheetHeading } from "./kit";
@@ -73,6 +74,8 @@ export default function ContactSheet() {
           <QuoteForm />
         </div>
       </section>
+
+      <Reviews />
 
       <NextChapter from="/contact" />
     </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import WorkSheet from "@/components/sheets/WorkSheet";
+import Reviews from "@/components/sheets/Reviews";
 
 export const metadata: Metadata = {
   title: "Our Work",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function PortfolioPage() {
-  return <WorkSheet />;
+  return <WorkSheet reviews={<Reviews />} />;
 }

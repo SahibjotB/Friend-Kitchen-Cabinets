@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
   formatDetection: { telephone: true, address: true },
+  keywords: ["custom kitchen cabinets Brampton", "kitchen cabinets GTA", "bathroom vanities Brampton", "custom closets Brampton", "cabinet maker Mississauga", "kitchen renovation Brampton"],
+  // Google Search Console: paste the HTML-tag token into GOOGLE_SITE_VERIFICATION in Vercel
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -40,10 +43,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const jsonLd = {
+const baseJsonLd = {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
+  "@type": ["HomeAndConstructionBusiness", "LocalBusiness"],
+  "@id": `${company.url}/#business`,
   name: company.name,
+  alternateName: ["Friends Kitchen Cabinets", "Friend Kitchen Cabinets Inc."],
+  logo: `${company.url}/icon.svg`,
+  priceRange: "$$",
+  hasMap: company.mapsUrl,
+  sameAs: [company.social.instagram, company.social.facebook, process.env.GOOGLE_MAPS_URL].filter(Boolean),
   url: company.url,
   telephone: "+1-289-505-2828",
   email: company.email,
@@ -58,10 +67,13 @@ const jsonLd = {
   },
   areaServed: company.serviceArea.map((c) => ({ "@type": "City", name: `${c}, ON` })),
   makesOffer: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title } })),
-  description: `Custom cabinetry from ${fullAddress}.`,
+  description: `Custom kitchen cabinets, washroom vanities, closets and home organizers, designed in 3D and built in our shop at ${fullAddress}. Serving Brampton, Mississauga, Toronto and the GTA.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // No aggregateRating here: Google ignores (and can penalise) star markup a business puts on its own site.
+  // The stars in search come from the Google Business Profile itself.
+  const jsonLd = baseJsonLd;
   return (
     <html lang="en-CA" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col">

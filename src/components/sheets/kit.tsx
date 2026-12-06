@@ -64,11 +64,11 @@ export function ChapterHero({
 }
 
 /** Small heading used between the touch sections. */
-export function SheetHeading({ kicker, title, hint, dark = false }: { kicker: string; title: string; hint?: string; dark?: boolean }) {
+export function SheetHeading({ kicker, title, hint, dark = false, id }: { kicker: string; title: string; hint?: string; dark?: boolean; id?: string }) {
   return (
     <div className="reveal sheet-x lg:text-center">
       <p className={`bp-mono text-[0.62rem] uppercase lg:text-xs ${dark ? "text-blueprint-line" : "text-walnut"}`}>{kicker}</p>
-      <h2 className={`mt-1.5 text-[1.9rem] font-semibold leading-tight lg:text-[3rem] ${dark ? "text-white" : ""}`}>{title}</h2>
+      <h2 id={id} className={`mt-1.5 text-[1.9rem] font-semibold leading-tight lg:text-[3rem] ${dark ? "text-white" : ""}`}>{title}</h2>
       {hint && (
         <p className={`mt-2 flex items-center gap-2 text-[0.92rem] lg:justify-center lg:text-base ${dark ? "text-white/65" : "text-graphite"}`}>
           <span aria-hidden="true" className="m-hint-hand inline-block">👆</span>

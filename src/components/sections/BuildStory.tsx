@@ -424,7 +424,7 @@ export default function BuildStory() {
         {/* Opening gate: logo + pick a room */}
         {phase !== "open" && (
           <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-5 pb-6 text-center transition-opacity duration-500 ${gated ? "" : "pointer-events-none"}`}>
-            <p className={`bp-mono text-[0.65rem] uppercase text-blueprint-line transition-opacity duration-300 sm:text-xs ${gated ? "gate-in" : "opacity-0"}`}>Sheet 00 · Project start</p>
+            <p className={`bp-mono text-[0.65rem] uppercase text-blueprint-line transition-opacity duration-300 sm:text-xs ${gated ? "gate-in" : "opacity-0"}`}>Sheet 00 · Custom cabinets · Brampton &amp; the GTA</p>
             <div ref={logoSlot} aria-hidden="true" className="mt-5 h-[3.4rem] w-60 sm:h-[5.2rem] sm:w-96" />
             <div className={`transition-opacity duration-300 ${gated ? "" : "opacity-0"}`}>
               <h1 className="gate-in mt-6 text-[2rem] font-semibold leading-[1.05] text-white [animation-delay:120ms] sm:mt-8 sm:text-5xl">{company.tagline}</h1>

@@ -11,7 +11,7 @@ import { ChapterHero, Lightbox, NextChapter, Rail, SheetHeading, buzz } from "./
 const photos = projects.flatMap((p) => [p.cover, ...(p.gallery ?? [])].map((src) => ({ src, alt: projectAlt(p) })));
 const unique = photos.filter((p, i) => photos.findIndex((q) => q.src === p.src) === i);
 
-export default function WorkSheet() {
+export default function WorkSheet({ reviews }: { reviews?: React.ReactNode }) {
   const [cat, setCat] = useState<Category | "all">("all");
   // "See real examples" on the services sheet links here with ?category=
   useEffect(() => {
@@ -98,6 +98,8 @@ export default function WorkSheet() {
           <Lightbox photos={unique} />
         </div>
       </section>
+
+      {reviews}
 
       <NextChapter from="/portfolio" />
     </div>
