@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/Button";
-import { CABINETS, COUNTERS, HARDWARE, ISLANDS, STYLES, type Finish, type StudioConfig, type TabKey } from "@/data/studio";
+import { useEffect, useState } from "react";
+import { CABINETS, COUNTERS, HARDWARE, ISLANDS, STYLES, type Finish, type RoomId, type StudioConfig, type TabKey } from "@/data/studio";
+import { MATERIALS, RATES, SIZE, estimate, money, type MaterialId } from "@/data/pricing";
 
 export type TabId = TabKey;
 
@@ -14,8 +16,12 @@ export default function StudioControls({
   surprise,
   quoteThis,
   tabs,
+  room,
+  onEstimate,
 }: {
   tabs: [TabId, string][];
+  room: RoomId;
+  onEstimate: (text: string | null) => void;
   tab: TabId;
   setTab: (t: TabId) => void;
   config: StudioConfig;
@@ -23,7 +29,7 @@ export default function StudioControls({
   surprise: () => void;
   quoteThis: (e?: React.MouseEvent) => void;
 }) {
-  const finishes: Record<Exclude<TabId, "style">, Finish[]> = { cabinets: CABINETS, island: ISLANDS, counter: COUNTERS, hardware: HARDWARE };
+  const finishes: Record<Exclude<TabId, "style" | "estimate">, Finish[]> = { cabinets: CABINETS, island: ISLANDS, counter: COUNTERS, hardware: HARDWARE };
   return (
     <div>
       <div role="tablist" aria-label="Design options" className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
@@ -46,7 +52,9 @@ export default function StudioControls({
       </div>
 
       <div id="studio-panel" role="tabpanel" key={tab} className="panel-in mt-2.5 min-h-[4.6rem] sm:mt-3 lg:min-h-[5.25rem]">
-        {tab === "style" ? (
+        {tab === "estimate" ? (
+          <EstimatePanel room={room} config={config} onEstimate={onEstimate} />
+        ) : tab === "style" ? (
           <div className="grid grid-cols-3 gap-2">
             {STYLES.map((s) => {
               const on = config.style === s.id;
@@ -106,6 +114,98 @@ export default function StudioControls({
       <Link href="/design-ideas" className="mt-3 hidden sm:inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold text-brass underline-offset-4 hover:underline">
         Or send a photo of your room for free ideas →
       </Link>
+    </div>
+  );
+}
+
+const sizeStore: Partial<Record<RoomId, number>> = {};
+let materialStore: MaterialId = "painted";
+let islandStore = true;
+
+function EstimatePanel({ room, config, onEstimate }: { room: RoomId; config: StudioConfig; onEstimate: (text: string | null) => void }) {
+  const lim = SIZE[room];
+  const [material, setMaterial] = useState<MaterialId>(materialStore);
+  const [size, setSize] = useState(sizeStore[room] ?? lim.start);
+  const [island, setIsland] = useState(islandStore);
+  const [low, high] = estimate(room, material, size, config.style, config.counter, island);
+  const rate = RATES[room];
+  const [rLow, rHigh] = rate.perUnit[material];
+  const mat = MATERIALS.find((m) => m.id === material)!;
+  const sizeText = `${size} ${lim.unit}`;
+  const what = room === "kitchen" ? `${sizeText} of cabinets${island ? " plus a 6 ft island" : ""}` : room === "vanity" ? `a ${sizeText} vanity` : `a ${sizeText} closet`;
+
+  useEffect(() => {
+    materialStore = material;
+    sizeStore[room] = size;
+    islandStore = island;
+    onEstimate(`Quick estimate I saw: ${money(low)} to ${money(high)} + HST for ${what} in ${mat.label}.`);
+  }, [material, size, island, room, low, high, what, mat.label, onEstimate]);
+
+  return (
+    <div className="space-y-2 sm:space-y-3">
+      <div role="radiogroup" aria-label="Material" className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+        {MATERIALS.map((m) => {
+          const on = m.id === material;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              title={m.note}
+              onClick={() => setMaterial(m.id)}
+              className={`min-h-9 shrink-0 rounded-lg border px-2.5 text-[0.75rem] font-semibold transition-colors active:scale-95 ${
+                on ? "border-brass bg-white/10 text-white" : "border-blueprint-line/30 text-white/70 hover:border-blueprint-line/70"
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <label className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="bp-mono shrink-0 text-[0.64rem] uppercase text-blueprint-line">
+            <span className="hidden sm:inline">{lim.label} </span>
+            <span className="sm:hidden">{room === "closet" ? "Floor" : room === "vanity" ? "Width" : "Walls"} </span>
+            <b className="font-semibold text-white">{sizeText}</b>
+          </span>
+          <input
+            type="range"
+            min={lim.min}
+            max={lim.max}
+            step={lim.step}
+            value={size}
+            onChange={(e) => setSize(Number(e.target.value))}
+            aria-label={lim.label}
+            aria-valuetext={sizeText}
+            className="h-9 min-w-0 flex-1 accent-[#c9a45c]"
+          />
+        </label>
+        {room === "kitchen" && (
+          <button
+            type="button"
+            aria-pressed={island}
+            onClick={() => setIsland((v) => !v)}
+            className={`bp-mono min-h-9 shrink-0 rounded-lg border px-2.5 text-[0.64rem] uppercase transition-colors ${
+              island ? "border-brass text-brass" : "border-blueprint-line/30 text-white/60"
+            }`}
+          >
+            {island ? "✓ " : "+ "}Island
+          </button>
+        )}
+      </div>
+
+      <div aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-xl border border-dashed border-blueprint-line/40 px-3 py-2">
+        <p className="text-[1.05rem] font-semibold leading-tight text-white sm:text-xl">
+          {money(low)} – {money(high)} <span className="text-[0.75rem] font-normal text-white/60">+ HST</span>
+        </p>
+        <p className="text-[0.68rem] leading-snug text-white/60 sm:text-[0.72rem]">
+          <span className="bp-mono uppercase text-brass">Estimate only</span> · {mat.label} at {money(rLow)}–{money(rHigh)} per {rate.unit}
+          {room !== "closet" ? " + counter" : ""}, installed
+        </p>
+      </div>
     </div>
   );
 }

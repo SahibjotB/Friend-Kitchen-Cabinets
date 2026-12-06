@@ -240,8 +240,10 @@ export default function BuildStory() {
   }, []);
   const surprise = () =>
     update({ style: pick(STYLES).id, cabinets: pick(CABINETS).id, island: pick(ISLANDS).id, counter: pick(COUNTERS).id, hardware: pick(HARDWARE).id });
+  // set by the Price tab once the visitor has looked at an estimate
+  const estimateNote = useRef<string | null>(null);
   const quoteThis = (e?: React.MouseEvent) => {
-    const text = `My design from the studio: ${describe(config, room)}.`;
+    const text = `My design from the studio: ${describe(config, room)}.${estimateNote.current ? ` ${estimateNote.current}` : ""}`;
     try {
       sessionStorage.setItem("fkc-design", text);
     } catch {}
@@ -259,7 +261,7 @@ export default function BuildStory() {
     counter: findFinish(COUNTERS, config.counter).label,
     hardware: findFinish(HARDWARE, config.hardware).label,
   };
-  const spec: [string, string][] = ROOMS[room].tabs.map(([k, label]) => [label.replace("Door style", "Door"), specValue[k]]);
+  const spec: [string, string][] = ROOMS[room].tabs.filter(([k]) => k !== "estimate").map(([k, label]) => [label.replace("Door style", "Door"), specValue[k]]);
 
   // Switching rooms replays the story from the top for that room.
   const switchRoom = (r: RoomId) => {
@@ -267,6 +269,7 @@ export default function BuildStory() {
     setRoom(r);
     setConfig(ROOMS[r].defaults);
     setTab("style");
+    estimateNote.current = null;
     yaw.current = 0;
     const el = section.current;
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "auto" });
@@ -382,7 +385,7 @@ export default function BuildStory() {
           <p className="mb-3 hidden text-white/75 lg:mt-3 lg:mb-6 lg:block lg:text-lg">
             This is the {roomDef.noun} we just built. Change the doors, colours, counter and hardware and watch us rebuild it.
           </p>
-          <StudioControls tabs={roomDef.tabs} tab={tab} setTab={setTab} config={config} update={update} surprise={surprise} quoteThis={quoteThis} />
+          <StudioControls room={room} onEstimate={(t) => (estimateNote.current = t)} tabs={roomDef.tabs} tab={tab} setTab={setTab} config={config} update={update} surprise={surprise} quoteThis={quoteThis} />
         </div>
         {studio && (
           <>

@@ -56,25 +56,25 @@ export const DEFAULT_CONFIG: StudioConfig = { style: "shaker", cabinets: "navy",
 export const findFinish = (list: Finish[], id: string) => list.find((f) => f.id === id) ?? list[0];
 
 export type RoomId = "kitchen" | "closet" | "vanity";
-export type TabKey = "style" | "cabinets" | "island" | "counter" | "hardware";
+export type TabKey = "style" | "cabinets" | "island" | "counter" | "hardware" | "estimate";
 
 export const ROOMS: Record<RoomId, { label: string; noun: string; tabs: [TabKey, string][]; defaults: StudioConfig }> = {
   kitchen: {
     label: "Kitchen",
     noun: "kitchen",
-    tabs: [["style", "Door style"], ["cabinets", "Cabinets"], ["island", "Island"], ["counter", "Counter"], ["hardware", "Hardware"]],
+    tabs: [["style", "Door style"], ["cabinets", "Cabinets"], ["island", "Island"], ["counter", "Counter"], ["hardware", "Hardware"], ["estimate", "Price"]],
     defaults: DEFAULT_CONFIG,
   },
   closet: {
     label: "Closet",
     noun: "closet",
-    tabs: [["style", "Door style"], ["cabinets", "Finish"], ["island", "Island"], ["counter", "Island top"], ["hardware", "Hardware"]],
+    tabs: [["style", "Door style"], ["cabinets", "Finish"], ["island", "Island"], ["counter", "Island top"], ["hardware", "Hardware"], ["estimate", "Price"]],
     defaults: { style: "slab", cabinets: "white", island: "walnut", counter: "calacatta", hardware: "brass" },
   },
   vanity: {
     label: "Vanity",
     noun: "washroom",
-    tabs: [["style", "Door style"], ["cabinets", "Vanity"], ["counter", "Counter"], ["hardware", "Hardware"]],
+    tabs: [["style", "Door style"], ["cabinets", "Vanity"], ["counter", "Counter"], ["hardware", "Hardware"], ["estimate", "Price"]],
     defaults: { style: "shaker", cabinets: "sage", island: "match", counter: "calacatta", hardware: "brass" },
   },
 };
