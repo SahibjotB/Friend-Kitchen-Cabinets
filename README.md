@@ -27,7 +27,7 @@ Business details (phone, email, address, service area, social links, hours) live
 Set these in Vercel → Project → Settings → Environment Variables (see `.env.example`):
 - `RESEND_API_KEY` from resend.com
 - `QUOTE_FROM_EMAIL` an address on a domain verified in Resend (e.g. quotes@friendskitchencabinets.com)
-- `QUOTE_TO_EMAIL` defaults to friendcabinets@gmail.com
+- `QUOTE_TO_EMAIL` defaults to friendcabinets@gmail.com. While Resend is in test mode (no verified domain) it must be the Resend account owner's address, so it is temporarily set to that in Vercel.
 
 Without them the form still works for visitors, but requests are only written to the server log.
 
