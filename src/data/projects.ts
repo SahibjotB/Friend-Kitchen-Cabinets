@@ -99,6 +99,31 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: "white-walk-in-closet",
+    category: "closets",
+    title: "White Walk-In Closet",
+    summary:
+      "A U-shaped walk-in closet with double and long hanging rods, a tall wall of adjustable shoe shelves, a drawer tower with a cabinet above and a full-length mirror by the door.",
+    cover: "/images/closets/white-walk-in-closet-2.jpg",
+    gallery: ["/images/closets/white-walk-in-closet-1.jpg", "/images/closets/white-walk-in-closet-panorama.jpg"],
+    featured: true,
+  },
+  {
+    slug: "mirror-door-wardrobe",
+    category: "closets",
+    title: "Built-In Wardrobe With Mirror Door",
+    summary:
+      "A white shaker reach-in wardrobe with a full-length mirror door, hanging rods, adjustable shelves and two pull-out drawers inside.",
+    cover: "/images/closets/mirror-door-wardrobe-open.jpg",
+    gallery: ["/images/closets/mirror-door-wardrobe-closed.jpg"],
+    compare: {
+      a: "/images/closets/mirror-door-wardrobe-closed.jpg",
+      b: "/images/closets/mirror-door-wardrobe-open.jpg",
+      aLabel: "Doors closed",
+      bLabel: "Doors open",
+    },
+  },
+  {
     slug: "raised-panel-wardrobe-wall",
     category: "closets",
     title: "Raised-Panel Wardrobe Wall",
